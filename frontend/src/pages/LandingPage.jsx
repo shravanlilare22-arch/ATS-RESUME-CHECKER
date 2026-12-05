@@ -1090,7 +1090,7 @@ function LandingPage() {
         viewport={{ once: true }}
         transition={{ duration: 0.6 }}
       >
-        Built with FastAPI, React, and Google Gemini
+        © 2026 ATS-RESUME-CHECKER Redressal Portal. All rights reserved.
       </motion.footer>
 
       {/* ================= LOGO PREVIEW ================= */}
