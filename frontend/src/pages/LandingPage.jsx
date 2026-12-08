@@ -1090,6 +1090,26 @@ function LandingPage() {
         viewport={{ once: true }}
         transition={{ duration: 0.6 }}
       >
+        <div style={{ marginBottom: "18px", lineHeight: 1.9, fontSize: "15px" }}>
+          <div>
+            <strong style={{ color: "var(--text-primary)" }}>Developed by</strong>{" "}
+            <span style={{ color: "var(--accent-blue)", fontWeight: 600 }}>
+              Shravan Lilare
+            </span>
+          </div>
+
+          <div>
+            <strong style={{ color: "var(--text-primary)" }}>Contributors</strong>{" "}
+            <span style={{ color: "var(--accent-blue)", fontWeight: 600 }}>
+              Parth Masram
+            </span>
+            {"  ·  "}
+            <span style={{ color: "var(--accent-blue)", fontWeight: 600 }}>
+              Sumit Mende
+            </span>
+          </div>
+        </div>
+
         © 2026 ATS-RESUME-CHECKER Redressal Portal. All rights reserved.
       </motion.footer>
 
