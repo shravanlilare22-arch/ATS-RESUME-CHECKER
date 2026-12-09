@@ -50,7 +50,7 @@ jobs:
         env:
           MONGO_URI: ${{ secrets.MONGO_URI }}
         run: |
-          pytest -v
+          pytest -v tests
 
 #   # Optional: uncomment and configure once you have a deploy target (Render/Railway/Vercel)
 #   # deploy:
