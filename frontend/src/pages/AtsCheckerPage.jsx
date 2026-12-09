@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { analyzeResume, chatAboutResume, getUsageStatus } from "../services/api";
+import { analyzeResume, chatAboutResume, getUsageStatus, matchJobDescription } from "../services/api";
 import { getProfilePhoto } from "../services/profileStore";
 import {
   getFriendlyError,
@@ -16,6 +16,8 @@ const SESSION_MESSAGE =
   "Your session has expired. Please verify your email again.";
 
 const DEFAULT_TARGET_ROLE = "web developer";
+const MIN_JD_LENGTH = 50;
+const MAX_JD_LENGTH = 8000;
 
 const isAuthError = (err) => [401, 403].includes(err?.response?.status);
 
@@ -339,6 +341,11 @@ function AtsCheckerPage() {
   const [slowLoading, setSlowLoading] = useState(false);
   const [retryable, setRetryable] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
+    // Job description match
+  const [jdText, setJdText] = useState("");
+  const [jdResult, setJdResult] = useState(null);
+  const [jdLoading, setJdLoading] = useState(false);
+  const [jdError, setJdError] = useState("");
 
   const loadUsage = async () => {
     try {
@@ -416,6 +423,7 @@ function AtsCheckerPage() {
     setRetryable(false);
     setSessionExpired(false);
     setLoading(true);
+    resetJdMatch();
     setResult(null);
     setChatMessages([]);
     setChatOpen(false);
@@ -480,6 +488,55 @@ function AtsCheckerPage() {
 
     runAnalysis();
   };
+    // ---------- Job description match ----------
+  const resetJdMatch = () => {
+    setJdText("");
+    setJdResult(null);
+    setJdError("");
+    setJdLoading(false);
+  };
+
+  const jdMeta = jdResult ? getScoreMeta(jdResult.match_score) : null;
+
+  const handleJdMatch = async (e) => {
+    e.preventDefault();
+
+    if (jdLoading || !result) return;
+
+    const text = jdText.trim();
+
+    if (text.length < MIN_JD_LENGTH) {
+      setJdError(
+        "Please paste the full job description (at least a few lines)."
+      );
+      return;
+    }
+
+    if (text.length > MAX_JD_LENGTH) {
+      setJdError("Job description is too long. Please keep it under 8000 characters.");
+      return;
+    }
+
+    setJdError("");
+    setJdResult(null);
+    setJdLoading(true);
+
+    try {
+      const data = await matchJobDescription(result.resume_text, text);
+      setJdResult(data);
+    } catch (err) {
+      setJdError(
+        isAuthError(err)
+          ? SESSION_MESSAGE
+          : getFriendlyError(
+              err,
+              "Could not match the job description. Please try again."
+            )
+      );
+    } finally {
+      setJdLoading(false);
+    }
+  };
 
   // Verify email again
   const handleVerifyAgain = () => {
@@ -494,6 +551,7 @@ function AtsCheckerPage() {
   const handleReset = () => {
     setFile(null);
     setTargetRole(DEFAULT_TARGET_ROLE);
+    resetJdMatch();
     setResult(null);
     setError("");
     setRetryable(false);
@@ -1135,6 +1193,168 @@ function AtsCheckerPage() {
                     </li>
                   ))}
                 </ul>
+              </motion.div>
+                            <motion.div
+                className="ai-section jd-section"
+                initial="hidden"
+                animate="visible"
+                custom={7}
+                variants={fadeUp}
+              >
+                <h3>🎯 Match with a job description</h3>
+
+                <p className="jd-hint">
+                  Paste a job description to see how well your resume
+                  matches it.
+                </p>
+
+                <form onSubmit={handleJdMatch}>
+                  <textarea
+                    className="jd-textarea"
+                    rows={7}
+                    placeholder="Paste the full job description here..."
+                    value={jdText}
+                    onChange={(e) => setJdText(e.target.value)}
+                    maxLength={MAX_JD_LENGTH}
+                  />
+
+                  <div className="jd-meta">
+                    <span>
+                      {jdText.length} / {MAX_JD_LENGTH}
+                    </span>
+                  </div>
+
+                  <div className="button-row">
+                    <motion.button
+                      type="submit"
+                      disabled={jdLoading || !jdText.trim()}
+                      whileHover={!jdLoading ? { scale: 1.02 } : {}}
+                      whileTap={!jdLoading ? { scale: 0.98 } : {}}
+                    >
+                      {jdLoading ? (
+                        <span className="spinner"></span>
+                      ) : (
+                        "Check JD match"
+                      )}
+                    </motion.button>
+
+                    {(jdText || jdResult) && (
+                      <motion.button
+                        type="button"
+                        className="secondary"
+                        onClick={resetJdMatch}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                      >
+                        Clear
+                      </motion.button>
+                    )}
+                  </div>
+                </form>
+
+                <AnimatePresence>
+                  {jdError && (
+                    <motion.div
+                      className="error-box"
+                      role="alert"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                    >
+                      <p className="error">{jdError}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {jdResult && jdMeta && (
+                  <motion.div
+                    className="jd-result"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4 }}
+                  >
+                    <div className="jd-score-row">
+                      <div
+                        className="jd-score-number"
+                        style={{ color: jdMeta.color }}
+                      >
+                        {Math.round(jdResult.match_score)}%
+                      </div>
+
+                      <div className="jd-score-info">
+                        <span
+                          className="jd-score-label"
+                          style={{
+                            color: jdMeta.color,
+                            background: `${jdMeta.color}1f`,
+                            borderColor: `${jdMeta.color}55`,
+                          }}
+                        >
+                          {jdMeta.label}
+                        </span>
+
+                        <p>
+                          {jdResult.matched_keywords.length} of{" "}
+                          {jdResult.total_keywords} job keywords found in
+                          your resume
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="jd-bar-bg">
+                      <motion.div
+                        className="jd-bar-fill"
+                        style={{ background: jdMeta.color }}
+                        initial={{ width: 0 }}
+                        animate={{ width: `${jdResult.match_score}%` }}
+                        transition={{ duration: 0.8, ease: "easeOut" }}
+                      />
+                    </div>
+
+                    <h4 className="jd-sub">
+                      ✅ Matched keywords ({jdResult.matched_keywords.length})
+                    </h4>
+
+                    {jdResult.matched_keywords.length > 0 ? (
+                      <div className="keyword-tags matched">
+                        {jdResult.matched_keywords.map((kw) => (
+                          <span key={kw} className="tag">
+                            {kw}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="empty-note">
+                        No keywords matched yet.
+                      </p>
+                    )}
+
+                    <h4 className="jd-sub">
+                      ❌ Missing keywords ({jdResult.missing_keywords.length})
+                    </h4>
+
+                    {jdResult.missing_keywords.length > 0 ? (
+                      <div className="keyword-tags missing">
+                        {jdResult.missing_keywords.map((kw) => (
+                          <span key={kw} className="tag">
+                            {kw}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="empty-note">
+                        Great! Your resume covers every keyword from this
+                        job description.
+                      </p>
+                    )}
+
+                    <p className="jd-tip">
+                      Tip: add a missing keyword only if you genuinely have
+                      that skill. Put it in your skills section or in a
+                      project or experience bullet.
+                    </p>
+                  </motion.div>
+                )}
               </motion.div>
             </motion.div>
           )}

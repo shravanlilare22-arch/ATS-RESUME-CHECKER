@@ -1,6 +1,6 @@
-import axios from "axios";
+import axios from "axios";                        //http://127.0.0.1:8000
 
-const API_BASE_URL = "https://ats-resume-checker-kto8.onrender.com";
+const API_BASE_URL = "https://ats-resume-checker-kto8.onrender.com";  //https://ats-resume-checker-kto8.onrender.com
 
 const TOKEN_KEY = "access_token";
 
@@ -103,6 +103,19 @@ export const saveVisitor = async (name, email) => {
 // GET DAILY FREE USAGE STATUS
 export const getUsageStatus = async () => {
   const response = await api.get("/usage");
+  return response.data;
+};
+// MATCH RESUME WITH JOB DESCRIPTION
+export const matchJobDescription = async (resumeText, jobDescription) => {
+  const response = await api.post(
+    "/match-jd",
+    {
+      resume_text: resumeText,
+      job_description: jobDescription,
+    },
+    { timeout: 90000 }
+  );
+
   return response.data;
 };
 
