@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import LandingPage from "./pages/LandingPage";
 import AtsCheckerPage from "./pages/AtsCheckerPage";
 import ProfilePage from "./pages/ProfilePage";
+import ResumeBuilderPage from "./pages/ResumeBuilderPage";
 
 import "./App.css";
 
@@ -27,6 +28,11 @@ function App() {
         <Route
           path="/profile"
           element={<ProfilePage />}
+        />
+                {/* ATS Resume Builder */}
+        <Route
+          path="/resume-builder"
+          element={<ResumeBuilderPage />}
         />
 
       </Routes>

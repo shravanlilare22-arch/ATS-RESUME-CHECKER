@@ -1,6 +1,6 @@
 import axios from "axios";                        //http://127.0.0.1:8000
 
-const API_BASE_URL = "https://ats-resume-checker-kto8.onrender.com";  //https://ats-resume-checker-kto8.onrender.com
+const API_BASE_URL = "http://127.0.0.1:8000";  //https://ats-resume-checker-kto8.onrender.com
 
 const TOKEN_KEY = "access_token";
 

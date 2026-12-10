@@ -4450,3 +4450,626 @@ body,
     gap: 12px;
   }
 }
+/* ===== PDF REPORT BUTTON ===== */
+.pdf-download-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.pdf-download-btn {
+  flex: 0 0 auto;
+  padding: 12px 24px;
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--accent-purple);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pdf-download-btn:hover:not(:disabled) {
+  background: rgba(139, 122, 255, 0.12);
+}
+
+.pdf-download-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pdf-error {
+  text-align: center;
+  margin-top: 10px;
+}
+/* ===== RESUME BUILDER PAGE ===== */
+.rb-container {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.rb-honesty {
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+
+.rb-honesty h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+.rb-honesty ul {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.rb-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.rb-form-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rb-preview-col {
+  position: sticky;
+  top: 20px;
+}
+
+.rb-preview-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.rb-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 22px;
+}
+
+.rb-card h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  color: var(--text-primary);
+}
+
+.rb-card-hint {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.rb-field {
+  margin-bottom: 14px;
+}
+
+.rb-field label {
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.rb-hint {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.rb-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+
+.rb-entry {
+  position: relative;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 38px 14px 2px;
+  margin-bottom: 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+button.rb-remove {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  background: transparent;
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+button.rb-add {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--accent-purple);
+  border: 1px dashed var(--accent-purple);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+button.rb-add:hover {
+  background: rgba(139, 122, 255, 0.1);
+}
+
+.rb-declare {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.rb-declare input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.rb-warnings {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 14px 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.rb-warnings b {
+  color: #f59e0b;
+}
+
+.rb-warnings ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  line-height: 1.55;
+}
+
+.rb-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+button.rb-download-btn {
+  flex: 1;
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  color: #fff;
+}
+
+button.rb-download-btn:disabled {
+  background: #3a3660;
+  cursor: not-allowed;
+}
+
+button.rb-clear-btn {
+  flex: 0 0 auto;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--card-border);
+}
+
+button.rb-clear-btn:hover {
+  border-color: #f87171;
+  color: #f87171;
+}
+
+.rb-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.rb-info {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: #22c55e;
+}
+
+/* ---- paper preview ---- */
+.rb-paper {
+  background: #ffffff;
+  color: #111111;
+  border-radius: 6px;
+  padding: 28px 30px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  max-height: 82vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+.rb-paper-empty {
+  color: #888;
+  text-align: center;
+  margin: 60px 0;
+}
+
+.rb-p-name {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #000;
+}
+
+.rb-p-contact {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 11px;
+  color: #222;
+}
+
+.rb-p-section h4 {
+  margin: 14px 0 6px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #000;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: #000;
+}
+
+.rb-p-section p {
+  margin: 0 0 4px;
+}
+
+.rb-p-entry {
+  margin-bottom: 8px;
+}
+
+.rb-p-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rb-p-detail {
+  font-style: italic;
+}
+
+.rb-p-section ul {
+  margin: 3px 0 0;
+  padding-left: 18px;
+}
+
+@media (max-width: 960px) {
+  .rb-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .rb-preview-col {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .rb-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .rb-actions {
+    flex-direction: column;
+  }
+}
+
+/* ATS result ke neeche 2 buttons ke liye */
+.pdf-download-row {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+/* ===== ATS PAGE: BACK BUTTON + NOTIFICATION BELL ===== */
+.ats-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---- Back button ---- */
+button.ats-back-btn {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 0 12px;
+  border: 1px solid rgba(139, 122, 255, 0.28);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button.ats-back-btn svg {
+  transition: transform 0.2s ease;
+}
+
+button.ats-back-btn:hover {
+  border-color: var(--accent-purple);
+  background: rgba(139, 122, 255, 0.14);
+  transform: translateY(-1px);
+}
+
+button.ats-back-btn:hover svg {
+  transform: translateX(-3px);
+}
+
+/* ---- Notification bell ---- */
+.nb-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+button.nb-bell {
+  position: relative;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(139, 122, 255, 0.28);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button.nb-bell:hover {
+  border-color: var(--accent-purple);
+  background: rgba(139, 122, 255, 0.14);
+  transform: translateY(-1px);
+}
+
+.nb-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #ef4444;
+  border: 2px solid #1a1740;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.nb-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 340px;
+  border: 1px solid rgba(139, 122, 255, 0.2);
+  border-radius: 16px;
+  background: rgba(21, 18, 48, 0.98);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.42);
+  z-index: 10000;
+  overflow: hidden;
+}
+
+.nb-panel-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid rgba(139, 122, 255, 0.15);
+}
+
+.nb-panel-header strong {
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.nb-panel-header span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.nb-scroll {
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 6px 8px 10px;
+}
+
+.nb-section-title {
+  padding: 12px 8px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.nb-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 12px;
+}
+
+.nb-item-fresh {
+  background: rgba(139, 122, 255, 0.1);
+}
+
+.nb-icon {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 18px;
+}
+
+.nb-icon-new {
+  background: rgba(34, 197, 94, 0.14);
+}
+
+.nb-icon-soon {
+  background: rgba(139, 122, 255, 0.14);
+}
+
+.nb-item-body {
+  min-width: 0;
+}
+
+.nb-item-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.nb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #60a5fa;
+}
+
+.nb-item-body p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+button.nb-try {
+  flex: 0 0 auto;
+  width: auto;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgba(139, 122, 255, 0.4);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent-purple);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.nb-try:hover {
+  background: rgba(139, 122, 255, 0.14);
+}
+
+/* Mobile par panel screen ke andar rahe */
+@media (max-width: 700px) {
+  .nb-panel {
+    position: fixed;
+    top: 72px;
+    left: 20px;
+    right: 20px;
+    width: auto;
+  }
+
+  .ats-topbar-right {
+    gap: 8px;
+  }
+}
+/* ===== RESUME BUILDER: TOP BUTTONS + LEFT ALIGN FIX ===== */
+button.rb-score-btn {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 0 18px;
+  border: 1px solid rgba(139, 122, 255, 0.28);
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(72, 65, 150, 0.25);
+  transition: all 0.2s ease;
+}
+
+button.rb-score-btn svg {
+  transition: transform 0.2s ease;
+}
+
+button.rb-score-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(72, 65, 150, 0.38);
+}
+
+button.rb-score-btn:hover svg {
+  transform: translateX(3px);
+}
+
+@media (max-width: 430px) {
+  button.rb-score-btn {
+    padding: 0 10px 0 12px;
+    font-size: 13px;
+  }
+
+  button.ats-back-btn {
+    padding: 0 12px 0 10px;
+    font-size: 13px;
+  }
+}
+
+/* Form, labels aur honesty card left-aligned rahein (header center hi rahega) */
+.rb-container {
+  text-align: left;
+}
+
+.rb-container .header {
+  text-align: center;
+}
+
+.rb-honesty ul {
+  text-align: left;
+}

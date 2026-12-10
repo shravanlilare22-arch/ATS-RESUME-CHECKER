@@ -3,12 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { analyzeResume, chatAboutResume, getUsageStatus, matchJobDescription } from "../services/api";
 import { getProfilePhoto } from "../services/profileStore";
-import {
-  getFriendlyError,
-  isRetryableError,
-  validateResumeFile,
-  validateTargetRole,
-} from "../utils/validation";
+import {getFriendlyError,isRetryableError,validateResumeFile,validateTargetRole,} from "../utils/validation";
+import { generateAtsReport } from "../utils/generateReport";
 import "../App.css";
 
 // ================= CONSTANTS =================
@@ -346,6 +342,9 @@ function AtsCheckerPage() {
   const [jdResult, setJdResult] = useState(null);
   const [jdLoading, setJdLoading] = useState(false);
   const [jdError, setJdError] = useState("");
+    // PDF report
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfError, setPdfError] = useState("");
 
   const loadUsage = async () => {
     try {
@@ -537,6 +536,22 @@ function AtsCheckerPage() {
       setJdLoading(false);
     }
   };
+    // ---------- PDF report ----------
+  const handleDownloadReport = async () => {
+    if (!result || pdfLoading) return;
+
+    setPdfError("");
+    setPdfLoading(true);
+
+    try {
+      await generateAtsReport(result, jdResult);
+    } catch (err) {
+      console.error("PDF report failed:", err);
+      setPdfError("Could not create the PDF report. Please try again.");
+    } finally {
+      setPdfLoading(false);
+    }
+  };
 
   // Verify email again
   const handleVerifyAgain = () => {
@@ -646,13 +661,28 @@ function AtsCheckerPage() {
         >
           <div className="ats-header-topbar">
             <button
-              className="back-link"
+              type="button"
+              className="ats-back-btn"
               onClick={() => navigate("/")}
             >
-              ← Back
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              <span>Back</span>
             </button>
 
-            <ProfileMenu />
+            
           </div>
 
           <h1>ATS Resume Checker</h1>
@@ -988,6 +1018,30 @@ function AtsCheckerPage() {
                     <span>Missing skills</span>
                   </div>
                 </div>
+                  <div className="pdf-download-row">
+                  <motion.button
+                    type="button"
+                    className="pdf-download-btn"
+                    onClick={handleDownloadReport}
+                    disabled={pdfLoading}
+                    whileHover={!pdfLoading ? { scale: 1.03 } : {}}
+                    whileTap={!pdfLoading ? { scale: 0.97 } : {}}
+                  >
+                    {pdfLoading ? "Preparing PDF..." : "⬇ Download PDF report"}
+                  </motion.button>
+
+                  <motion.button
+                    type="button"
+                    className="pdf-download-btn"
+                    onClick={() => navigate("/resume-builder")}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                  >
+                    ✨ Build ATS resume
+                  </motion.button>
+                </div>
+
+                {pdfError && <p className="error pdf-error">{pdfError}</p>}
               </motion.div>
 
               <div className="result-grid">

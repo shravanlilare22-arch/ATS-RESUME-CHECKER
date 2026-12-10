@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import NameEmailModal from "../components/NameEmailModal";
 import { saveVisitor } from "../services/api";
 import { getProfilePhoto } from "../services/profileStore";
+import NotificationBell from "../components/NotificationBell";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -484,6 +485,7 @@ function LandingPage() {
         </nav>
 
         <div className="lp-nav-right">
+          <NotificationBell user={user} />
           <div className="lp-desktop-only">
             {user ? (
               <div className="lp-profile-wrap" ref={profileRef}>
@@ -740,6 +742,12 @@ function LandingPage() {
             >
               Check my resume →
             </motion.button>
+                        <button
+              className="lp-ghost"
+              onClick={() => navigate("/resume-builder")}
+            >
+              ✨ Build my resume
+            </button>
 
             <button
               className="lp-ghost"
