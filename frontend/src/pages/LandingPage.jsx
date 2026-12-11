@@ -1,21 +1,19 @@
-
 import { useState, useEffect, useRef } from "react";
 import logo from "../assets/logo.png";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useSpring,
+  useReducedMotion,
+} from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import NameEmailModal from "../components/NameEmailModal";
 import { saveVisitor } from "../services/api";
 import { getProfilePhoto } from "../services/profileStore";
 import NotificationBell from "../components/NotificationBell";
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.15, duration: 0.6, ease: "easeOut" },
-  }),
-};
+import { UPDATES } from "../data/updates";
+import "../landing.css";
 
 // ================= ICONS =================
 const ICONS = {
@@ -94,6 +92,14 @@ const ICONS = {
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   chevron: <path d="M6 9l6 6 6-6" />,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  warn: (
+    <>
+      <path d="M12 4l9 16H3z" />
+      <path d="M12 10v4M12 17h.01" />
+    </>
+  ),
+  compare: <path d="M8 7l-4 5 4 5M16 7l4 5-4 5" />,
 };
 
 function Icon({ name, size = 20, className = "" }) {
@@ -133,22 +139,18 @@ const STATS = [
 
 const HOW_STEPS = [
   {
-    art: "upload",
     title: "1. Upload your resume",
     desc: "Upload your resume (PDF, DOCX or TXT) to the resume score checker, enter your target role, and view your score.",
   },
   {
-    art: "review",
     title: "2. Review checker report",
     desc: "Look at your resume review report to see the areas the resume checker recommends fixing.",
   },
   {
-    art: "optimize",
     title: "3. Optimize using our suggestions",
     desc: "Use the suggestions and the AI chat to make the recommended changes and improve your resume score.",
   },
   {
-    art: "download",
     title: "4. Download and send",
     desc: "Save your improved resume in your desired format, run the check again, and send it with confidence.",
   },
@@ -210,100 +212,490 @@ const COMPARE = [
 
 const FEEDBACK = [];
 
-// ================= STEP ILLUSTRATIONS =================
-function StepArt({ kind }) {
-  const skin = "#fcd5b5";
-  const shadow = <ellipse cx="130" cy="160" rx="104" ry="6" fill="rgba(255,255,255,0.06)" />;
+const FEATURES = [
+  {
+    icon: "checkc",
+    viz: "role",
+    title: "Role-Specific",
+    desc: "Analysis tailored to the specific role and field you're targeting — not generic keyword matching.",
+  },
+  {
+    icon: "bolt",
+    viz: "chat",
+    title: "AI-Powered",
+    desc: "Powered by AI that reads and understands your resume like a real recruiter would.",
+  },
+  {
+    icon: "tips",
+    viz: "list",
+    title: "Actionable Suggestions",
+    desc: "Not just a score — clear, specific suggestions on what to fix and improve.",
+  },
+];
 
-  if (kind === "upload") {
-    return (
-      <svg viewBox="0 0 260 170" aria-hidden="true">
-        {shadow}
-        <rect x="128" y="48" width="108" height="72" rx="8" fill="#1e1b3a" stroke="#60a5fa" strokeWidth="2" />
-        <rect x="140" y="62" width="60" height="6" rx="3" fill="#8b7aff" />
-        <rect x="140" y="76" width="80" height="6" rx="3" fill="rgba(255,255,255,0.18)" />
-        <rect x="140" y="90" width="48" height="6" rx="3" fill="rgba(255,255,255,0.18)" />
-        <rect x="175" y="120" width="14" height="14" fill="#60a5fa" />
-        <rect x="150" y="134" width="64" height="6" rx="3" fill="#60a5fa" />
-        <circle cx="64" cy="48" r="24" fill="none" stroke="#8b7aff" strokeWidth="3" />
-        <path d="M64 58V38M55 46l9-9 9 9" fill="none" stroke="#f1f0fb" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="76" cy="104" r="14" fill={skin} />
-        <path d="M62 102a14 14 0 0128 0c-6-4-20-4-28 0z" fill="#3b2a6b" />
-        <rect x="54" y="120" width="44" height="40" rx="16" fill="#8b7aff" />
-        <path d="M98 132l32-14" stroke="#8b7aff" strokeWidth="9" strokeLinecap="round" />
-        <rect x="206" y="28" width="38" height="22" rx="6" fill="#fb923c" />
-        <path d="M214 38h22M214 44h14" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
-      </svg>
-    );
-  }
+const TRUTH_RULES = [
+  "Add only what you actually know and can explain in an interview.",
+  "List a skill only if you have used it in a project, course or practice.",
+  "Add a number or percentage only if you have the real figure.",
+  "Leave out photo, date of birth, gender, marital status, full address and father's name.",
+];
 
-  if (kind === "review") {
-    return (
-      <svg viewBox="0 0 260 170" aria-hidden="true">
-        {shadow}
-        <rect x="148" y="22" width="88" height="114" rx="8" fill="#1e1b3a" stroke="#60a5fa" strokeWidth="2" />
-        <rect x="160" y="40" width="46" height="6" rx="3" fill="#8b7aff" />
-        <rect x="160" y="56" width="64" height="5" rx="2.5" fill="rgba(255,255,255,0.18)" />
-        <rect x="160" y="68" width="56" height="5" rx="2.5" fill="rgba(255,255,255,0.18)" />
-        <rect x="160" y="80" width="64" height="5" rx="2.5" fill="rgba(255,255,255,0.18)" />
-        <rect x="160" y="96" width="40" height="5" rx="2.5" fill="rgba(255,255,255,0.18)" />
-        <circle cx="222" cy="30" r="14" fill="#4ade80" />
-        <path d="M215 30l5 5 9-10" fill="none" stroke="#0d0b1f" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="84" cy="80" r="15" fill={skin} />
-        <path d="M69 78a15 15 0 0130 0c-8-5-22-5-30 0z" fill="#ef6a3c" />
-        <rect x="62" y="98" width="44" height="62" rx="16" fill="#60a5fa" />
-        <path d="M104 118c14-4 22-12 26-24" fill="none" stroke="#60a5fa" strokeWidth="9" strokeLinecap="round" />
-        <path d="M30 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fb923c" />
-      </svg>
-    );
-  }
+// Jo ATS padhta hai: columns aur icons ki wajah se text bikhar jata hai
+const ATS_LINES = [
+  ["OM PATEL ", { g: "[icon]" }, " OM.patel@example.com ", { g: "[icon]" }, " +91 98xxx xxxxx"],
+  ["SKILLS Python ", { g: "●●●●○" }, " JavaScript ", { g: "●●●○○" }, " React ", { g: "●●●○○" }],
+  ["EXPERIENCE Web Development Intern Jun 2024 - Aug 2024 PROFILE"],
+  ["Final-year student Built a dashboard with React Fixed layout bugs"],
+  ["EDUCATION B.Sc. Computer Science 2022 - 2025 ", { g: "[image]" }],
+];
 
-  if (kind === "optimize") {
-    return (
-      <svg viewBox="0 0 260 170" aria-hidden="true">
-        {shadow}
-        <rect x="26" y="24" width="88" height="52" rx="8" fill="#1e1b3a" stroke="#8b7aff" strokeWidth="2" />
-        <rect x="38" y="38" width="44" height="6" rx="3" fill="#8b7aff" />
-        <rect x="38" y="52" width="64" height="5" rx="2.5" fill="rgba(255,255,255,0.18)" />
-        <rect x="130" y="80" width="106" height="60" rx="8" fill="#1e1b3a" stroke="#60a5fa" strokeWidth="2" />
-        <rect x="142" y="94" width="50" height="6" rx="3" fill="#4ade80" />
-        <rect x="142" y="108" width="80" height="5" rx="2.5" fill="rgba(255,255,255,0.18)" />
-        <rect x="142" y="120" width="60" height="5" rx="2.5" fill="rgba(255,255,255,0.18)" />
-        <rect x="118" y="140" width="130" height="8" rx="4" fill="#60a5fa" />
-        <circle cx="72" cy="104" r="14" fill={skin} />
-        <path d="M58 102a14 14 0 0128 0c-6-4-20-4-28 0z" fill="#1f2a44" />
-        <rect x="50" y="120" width="44" height="40" rx="16" fill="#fb923c" />
-        <path d="M92 130l30-34" fill="none" stroke="#fb923c" strokeWidth="9" strokeLinecap="round" />
-        <path d="M196 44q10-12 20 0t20 0" fill="none" stroke="#fb923c" strokeWidth="3" strokeLinecap="round" />
-      </svg>
+// ================= SCAN HERO =================
+const SCAN_CYCLE_MS = 9500;
+const REPORT_SCORE = 78;
+const RING_LENGTH = 2 * Math.PI * 34;
+
+const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const kw = (highlight, text) => (
+  <span className={highlight ? "lx-kw" : undefined}>{text}</span>
+);
+
+function PaperContent({ hi }) {
+  return (
+    <div className="lx-paper-body">
+      <div className="lx-paper-name">Om Patel</div>
+      <div className="lx-paper-role">Software Engineer</div>
+
+      <div className="lx-paper-h">Summary</div>
+      <p>
+        Final-year computer science student building web apps and{" "}
+        {kw(hi, "REST APIs")}.
+      </p>
+
+      <div className="lx-paper-h">Skills</div>
+      <p>
+        {kw(hi, "Python")}, JavaScript, {kw(hi, "React")}, {kw(hi, "FastAPI")},{" "}
+        {kw(hi, "MongoDB")}, Git
+      </p>
+
+      <div className="lx-paper-h">Projects</div>
+      <ul>
+        <li>Built a resume analyzer with a score dashboard.</li>
+        <li>
+          Stored reports in {kw(hi, "MongoDB")} and served them through{" "}
+          {kw(hi, "REST APIs")}.
+        </li>
+      </ul>
+
+      <div className="lx-paper-h">Education</div>
+      <p>B.Sc. Computer Science, 2022 - 2025</p>
+    </div>
+  );
+}
+
+function ScanStage() {
+  const stageRef = useRef(null);
+
+  // Reduced motion ho to seedha final state dikhao
+  const [p, setP] = useState(() => (prefersReducedMotion() ? 0.8 : 0));
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return undefined;
+
+    let raf = 0;
+    let visible = true;
+    let last = -1;
+    const startedAt = performance.now();
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+      },
+      { threshold: 0.1 }
     );
-  }
+
+    if (stageRef.current) observer.observe(stageRef.current);
+
+    const tick = (now) => {
+      if (visible && !document.hidden) {
+        const next = ((now - startedAt) % SCAN_CYCLE_MS) / SCAN_CYCLE_MS;
+
+        if (Math.abs(next - last) > 0.004) {
+          last = next;
+          setP(next);
+        }
+      }
+
+      raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, []);
+
+  const scanT = clamp((p - 0.08) / 0.54);
+  const scanning = p > 0.08 && p < 0.62;
+  const scoreT = clamp((p - 0.1) / 0.6);
+  const fade = p > 0.95 ? clamp(1 - (p - 0.95) / 0.05) : 1;
+  const eased = easeOut(scoreT) * fade;
+  const score = Math.round(REPORT_SCORE * eased);
+  const done = scoreT >= 0.98 && fade === 1;
+
+  const bars = [
+    ["Keywords", 82],
+    ["Formatting", 90],
+    ["Experience", 65],
+  ];
 
   return (
-    <svg viewBox="0 0 260 170" aria-hidden="true">
-      {shadow}
-      <rect x="140" y="66" width="96" height="62" rx="8" fill="#1e1b3a" stroke="#60a5fa" strokeWidth="2" />
-      <path d="M188 80v22M178 94l10 10 10-10" fill="none" stroke="#f1f0fb" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="181" y="128" width="14" height="12" fill="#60a5fa" />
-      <rect x="158" y="140" width="60" height="6" rx="3" fill="#60a5fa" />
-      <rect x="176" y="20" width="46" height="16" rx="3" fill="#ef4444" />
-      <text x="199" y="32" textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff" fontFamily="Inter, sans-serif">PDF</text>
-      <rect x="196" y="40" width="46" height="16" rx="3" fill="#2563eb" />
-      <text x="219" y="52" textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff" fontFamily="Inter, sans-serif">WORD</text>
-      <rect x="150" y="40" width="40" height="16" rx="3" fill="#fb923c" />
-      <text x="170" y="52" textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff" fontFamily="Inter, sans-serif">TXT</text>
-      <circle cx="70" cy="96" r="14" fill={skin} />
-      <path d="M56 94a14 14 0 0128 0c-6-4-20-4-28 0z" fill="#3b2a6b" />
-      <path d="M56 100c-12-10-6-26 6-26M84 100c12-10 6-26-6-26" fill="none" stroke={skin} strokeWidth="7" strokeLinecap="round" />
-      <rect x="48" y="112" width="44" height="48" rx="16" fill="#34d399" />
-    </svg>
+    <>
+      <div className="lx-stage" ref={stageRef} aria-hidden="true">
+        <div className="lx-paper">
+          <PaperContent hi={false} />
+
+          <div
+            className="lx-paper-scanned"
+            style={{ clipPath: `inset(0 0 ${(1 - scanT) * 100}% 0)` }}
+          >
+            <PaperContent hi />
+          </div>
+
+          <div
+            className="lx-scanline"
+            style={{ top: `${scanT * 100}%`, opacity: scanning ? 1 : 0 }}
+          />
+        </div>
+
+        <div className="lx-report">
+          <div className="lx-report-top">
+            <span className="lx-tag">Sample report</span>
+            <span className={`lx-tag ${done ? "ok" : "busy"}`}>
+              {done ? "Good match" : "Scanning"}
+            </span>
+          </div>
+
+          <h3>Software Engineer Resume</h3>
+
+          <div className="lx-report-row">
+            <div className="lx-ring">
+              <svg viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="34" className="lx-ring-track" />
+                <circle
+                  cx="40"
+                  cy="40"
+                  r="34"
+                  className="lx-ring-fill"
+                  strokeDasharray={RING_LENGTH}
+                  strokeDashoffset={RING_LENGTH * (1 - score / 100)}
+                />
+              </svg>
+              <b>{score}</b>
+            </div>
+
+            <div className="lx-bars">
+              {bars.map(([label, value]) => (
+                <div key={label}>
+                  <span className="lx-bar-label">{label}</span>
+                  <div className="lx-bar">
+                    <i style={{ width: `${Math.round(value * eased)}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lx-report-miss">
+            <span>Missing</span>
+            {["Docker", "CI/CD", "SQL"].map((word) => (
+              <span
+                key={word}
+                className={`lx-kwchip ${scanT >= 0.92 ? "on" : ""}`}
+              >
+                {word}
+              </span>
+            ))}
+          </div>
+
+          <p className="lx-report-note">
+            <b>Suggestion:</b> Add measurable results to your project bullet
+            points.
+          </p>
+        </div>
+      </div>
+
+      <p className="lx-sr">
+        Sample report for a Software Engineer resume. Score 78 out of 100.
+        Keywords 82, formatting 90, experience 65. Suggestion: add measurable
+        results to your project bullet points.
+      </p>
+    </>
+  );
+}
+
+// ================= WHAT RECRUITERS SEE VS WHAT ATS READS =================
+function AtsVision({ onBuild }) {
+  const [pos, setPos] = useState(55);
+
+  return (
+    <section className="lx-sec" aria-labelledby="lx-vision-h">
+      <div className="lx-wrap">
+        <div className="lx-head">
+          <h2 id="lx-vision-h" className="lx-h2">
+            See your resume the way an ATS does
+          </h2>
+          <p className="lx-sub">
+            Columns, icons and skill bars look nice to people, but an ATS
+            flattens them into one stream of text. Drag the slider to compare.
+          </p>
+        </div>
+
+        <div
+          className="lx-vision-stage"
+          role="group"
+          aria-label="Comparison of a designed resume and the text an ATS reads"
+        >
+          <div className="lx-vision-ats">
+            <span className="lx-vision-tag ats">What the ATS reads</span>
+
+            <div className="lx-ats-text">
+              {ATS_LINES.map((line, i) => (
+                <p key={i}>
+                  {line.map((part, j) =>
+                    typeof part === "string" ? (
+                      part
+                    ) : (
+                      <span key={j} className="lx-garble">
+                        {part.g}
+                      </span>
+                    )
+                  )}
+                </p>
+              ))}
+            </div>
+          </div>
+
+          <div
+            className="lx-vision-human"
+            style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
+            aria-hidden="true"
+          >
+            <span className="lx-vision-tag human">What recruiters see</span>
+
+            <div className="lx-cv">
+              <aside className="lx-cv-side">
+                <div className="lx-cv-name">Om Patel</div>
+
+                <div className="lx-cv-block">
+                  <span className="lx-cv-h">Contact</span>
+                  <span>om.patel@example.com</span>
+                  <span>+91 98xxx xxxxx</span>
+                </div>
+
+                <div className="lx-cv-block">
+                  <span className="lx-cv-h">Skills</span>
+                  {[
+                    ["Python", 80],
+                    ["JavaScript", 60],
+                    ["React", 60],
+                  ].map(([name, value]) => (
+                    <div className="lx-cv-skill" key={name}>
+                      <span>{name}</span>
+                      <i>
+                        <b style={{ width: `${value}%` }} />
+                      </i>
+                    </div>
+                  ))}
+                </div>
+              </aside>
+
+              <div className="lx-cv-main">
+                <span className="lx-cv-h dark">Profile</span>
+                <p>Final-year student</p>
+
+                <span className="lx-cv-h dark">Experience</span>
+                <p className="lx-cv-job">
+                  Web Development Intern <em>Jun 2024 - Aug 2024</em>
+                </p>
+                <ul>
+                  <li>Built a dashboard with React</li>
+                  <li>Fixed layout bugs</li>
+                </ul>
+
+                <span className="lx-cv-h dark">Education</span>
+                <p>B.Sc. Computer Science, 2022 - 2025</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="lx-vision-handle" style={{ left: `${pos}%` }}>
+            <span>
+              <Icon name="compare" size={20} />
+            </span>
+          </div>
+
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={pos}
+            onChange={(e) => setPos(Number(e.target.value))}
+            className="lx-vision-range"
+            aria-label="Drag to compare what recruiters see with what an ATS reads"
+          />
+        </div>
+
+        <div className="lx-vision-foot">
+          <p>
+            A simple one-column resume keeps your experience in the order you
+            wrote it.
+          </p>
+          <button
+            type="button"
+            className="lx-btn lx-btn-ghost"
+            onClick={onBuild}
+          >
+            Build my resume
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ================= TRUTH SECTION =================
+function TruthSection({ onBuild }) {
+  const [confirmed, setConfirmed] = useState(false);
+
+  return (
+    <section className="lx-sec" aria-labelledby="lx-truth-h">
+      <div className="lx-wrap lx-truth-grid">
+        <div>
+          <h2 id="lx-truth-h" className="lx-h2">
+            Only write the truth
+          </h2>
+          <p className="lx-sub">
+            The Resume Builder is made for honest resumes. It nudges you to add
+            only what you can stand behind in an interview.
+          </p>
+
+          <ul className="lx-rules">
+            {TRUTH_RULES.map((rule) => (
+              <li key={rule}>
+                <Icon name="tick" size={18} />
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+
+          <button
+            type="button"
+            className="lx-btn lx-btn-ghost"
+            onClick={onBuild}
+          >
+            Build my resume
+          </button>
+        </div>
+
+        <div className="lx-mock">
+          <p className="lx-mock-cap">A peek at the Resume Builder</p>
+
+          <div className="lx-mock-warn">
+            <Icon name="warn" size={18} />
+            <span>
+              Some bullet points contain a percentage. Keep it only if it is
+              your real, measurable result.
+            </span>
+          </div>
+
+          <label className="lx-declare">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+            />
+            <span>
+              I confirm that everything in this resume is true, and I can
+              explain every line in an interview.
+            </span>
+          </label>
+
+          <div
+            className={`lx-mock-btn ${confirmed ? "ready" : ""}`}
+            aria-hidden="true"
+          >
+            Download ATS resume (PDF)
+          </div>
+
+          <p className="lx-mock-hint" aria-live="polite">
+            {confirmed
+              ? "Download unlocked."
+              : "The download stays locked until you tick the declaration."}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ================= HOW IT WORKS =================
+function HowItWorks() {
+  const wrapRef = useRef(null);
+  const reduce = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: wrapRef,
+    offset: ["start 70%", "end 60%"],
+  });
+
+  return (
+    <section className="lx-sec" id="how-it-works">
+      <div className="lx-wrap">
+        <div className="lx-head">
+          <h2 className="lx-h2">How our free resume scanner works</h2>
+          <p className="lx-sub">
+            Our resume ATS checker will automatically scan your resume's
+            structure, grammar, spelling, and wording to provide actionable
+            steps for improvement.
+          </p>
+        </div>
+
+        <div className="lx-steps-wrap" ref={wrapRef}>
+          <div className="lx-rail" aria-hidden="true">
+            <motion.span
+              className="lx-rail-fill"
+              style={{ scaleY: reduce ? 1 : scrollYProgress }}
+            />
+          </div>
+
+          <ol className="lx-steps">
+            {HOW_STEPS.map((step, i) => (
+              <li key={step.title}>
+                <span className="lx-step-node">{i + 1}</span>
+                <div>
+                  <h3>{step.title.replace(/^\d+\.\s*/, "")}</h3>
+                  <p>{step.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
   );
 }
 
 function Mark({ ok }) {
   return (
     <span
-      className={`lp-mark ${ok ? "yes" : "no"}`}
+      className={`lx-mark ${ok ? "yes" : "no"}`}
       role="img"
       aria-label={ok ? "Yes" : "No"}
     >
@@ -312,6 +704,54 @@ function Mark({ ok }) {
   );
 }
 
+// ================= FEATURE TILE VISUALS =================
+function FeatureViz({ kind }) {
+  if (kind === "role") {
+    return (
+      <div className="lx-viz" aria-hidden="true">
+        <span className="lx-viz-pill">Data Analyst</span>
+        <div className="lx-viz-chips">
+          <span className="m">SQL</span>
+          <span className="m">Excel</span>
+          <span className="x">Tableau</span>
+          <span className="m">Statistics</span>
+          <span className="x">Power BI</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === "chat") {
+    return (
+      <div className="lx-viz lx-viz-chat" aria-hidden="true">
+        <div className="lx-bubble user">How do I fix the formatting issue?</div>
+        <div className="lx-bubble ai">
+          Use one column and standard headings so the ATS reads each section
+          in order.
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <ul className="lx-viz lx-viz-list" aria-hidden="true">
+      <li>
+        <Icon name="tick" size={16} />
+        Add measurable results to your project bullet points.
+      </li>
+      <li>
+        <Icon name="tick" size={16} />
+        Use the exact skills from the job post that you really have.
+      </li>
+      <li>
+        <Icon name="tick" size={16} />
+        Keep each bullet to one or two lines.
+      </li>
+    </ul>
+  );
+}
+
+// ================= PAGE =================
 function LandingPage() {
   const navigate = useNavigate();
   const profileRef = useRef(null);
@@ -321,6 +761,15 @@ function LandingPage() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [logoOpen, setLogoOpen] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  // Page ke upar patli scroll-progress line
+  const { scrollYProgress } = useScroll();
+  const progressX = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    mass: 0.2,
+  });
 
   // Load saved visitor profile from localStorage
   const [user, setUser] = useState(() => {
@@ -335,6 +784,16 @@ function LandingPage() {
 
   // Profile page me save ki hui photo
   const photo = user ? getProfilePhoto(user.email) : "";
+
+  // Navbar scroll par blur + border le
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Mobile menu khula ho to page scroll band
   useEffect(() => {
@@ -411,6 +870,8 @@ function LandingPage() {
     }
   };
 
+  const handleBuildResume = () => navigate("/resume-builder");
+
   // ================= VISITOR SUBMIT =================
   const handleVisitorSubmit = async (name, email) => {
     try {
@@ -453,155 +914,164 @@ function LandingPage() {
     navigate("/profile");
   };
 
+  const newUpdates = UPDATES.filter((item) => item.type === "new");
+  const soonUpdates = UPDATES.filter((item) => item.type === "soon");
+
   return (
-    <>
+    <div className="lx">
+      <motion.div className="lx-progress" style={{ scaleX: progressX }} />
+
       {/* ================= NAVBAR ================= */}
-      <motion.header
-        className="lp-nav"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <button
-          type="button"
-          className="lp-brand"
-          onClick={() => setLogoOpen(true)}
-          aria-label="View logo"
-        >
-          <img src={logo} alt="ATS Resume Checker" />
-          <span>ATS Resume Checker</span>
-        </button>
-
-        <nav className="lp-links">
-          {NAV_LINKS.map((l) => (
-            <button
-              key={l.target}
-              className="lp-link"
-              onClick={() => scrollToSection(l.target)}
-            >
-              {l.label}
-            </button>
-          ))}
-        </nav>
-
-        <div className="lp-nav-right">
-          <NotificationBell user={user} />
-          <div className="lp-desktop-only">
-            {user ? (
-              <div className="lp-profile-wrap" ref={profileRef}>
-                <button
-                  className={`lp-chip ${profileOpen ? "open" : ""}`}
-                  onClick={() => setProfileOpen((prev) => !prev)}
-                >
-                  <span className="lp-avatar">
-                    {photo ? (
-                      <img
-                        src={photo}
-                        alt="Profile photo"
-                        onClick={handlePhotoPreview}
-                        style={{ cursor: "zoom-in" }}
-                        title="Click to zoom"
-                      />
-                    ) : (
-                      user.name.charAt(0).toUpperCase()
-                    )}
-                  </span>
-                  {user.name}
-                  <Icon name="chevron" size={16} className="lp-chev" />
-                </button>
-
-                <AnimatePresence>
-                  {profileOpen && (
-                    <motion.div
-                      className="lp-dropdown"
-                      initial={{ opacity: 0, y: -8, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -8, scale: 0.97 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <div className="lp-user-box">
-                        <div
-                          className="lp-avatar big"
-                          onClick={handlePhotoPreview}
-                          style={{ cursor: photo ? "zoom-in" : "default" }}
-                        >
-                          {photo ? (
-                            <img src={photo} alt="Profile photo" />
-                          ) : (
-                            user.name.charAt(0).toUpperCase()
-                          )}
-                        </div>
-                        <div className="lp-user-info">
-                          <strong>{user.name}</strong>
-                          <small>{user.email}</small>
-                        </div>
-                      </div>
-
-                      <div className="lp-sep" />
-
-                      <button
-                        className="lp-menu-item"
-                        onClick={handleProfilePage}
-                      >
-                        <Icon name="user" />
-                        Profile
-                      </button>
-
-                      <button
-                        className="lp-menu-item danger"
-                        onClick={handleLogout}
-                      >
-                        <Icon name="logout" />
-                        Logout
-                      </button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            ) : (
-              <button
-                className="lp-btn-main"
-                onClick={() => setShowVisitorModal(true)}
-              >
-                <Icon name="user" size={18} />
-                Get Started
-              </button>
-            )}
-          </div>
-
+      <header className={`lx-nav ${scrolled ? "scrolled" : ""}`}>
+        <div className="lx-nav-in">
           <button
-            className="lp-burger"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
+            type="button"
+            className="lx-brand"
+            onClick={() => setLogoOpen(true)}
+            aria-label="View logo"
           >
-            <Icon name="menu" size={26} />
+            <img src={logo} alt="ATS Resume Checker" />
+            <span>ATS Resume Checker</span>
           </button>
+
+          <nav className="lx-links" aria-label="Main">
+            {NAV_LINKS.map((l) => (
+              <button
+                key={l.target}
+                type="button"
+                className="lx-link"
+                onClick={() => scrollToSection(l.target)}
+              >
+                {l.label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="lx-nav-right">
+            <NotificationBell user={user} />
+
+            <div className="lx-desktop-only">
+              {user ? (
+                <div className="lx-profile-wrap" ref={profileRef}>
+                  <button
+                    type="button"
+                    className={`lx-chip ${profileOpen ? "open" : ""}`}
+                    onClick={() => setProfileOpen((prev) => !prev)}
+                  >
+                    <span className="lx-avatar">
+                      {photo ? (
+                        <img
+                          src={photo}
+                          alt="Profile photo"
+                          onClick={handlePhotoPreview}
+                          style={{ cursor: "zoom-in" }}
+                          title="Click to zoom"
+                        />
+                      ) : (
+                        user.name.charAt(0).toUpperCase()
+                      )}
+                    </span>
+                    {user.name}
+                    <Icon name="chevron" size={16} className="lx-chev" />
+                  </button>
+
+                  <AnimatePresence>
+                    {profileOpen && (
+                      <motion.div
+                        className="lx-dropdown"
+                        initial={{ opacity: 0, y: -8, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <div className="lx-user-box">
+                          <div
+                            className="lx-avatar big"
+                            onClick={handlePhotoPreview}
+                            style={{ cursor: photo ? "zoom-in" : "default" }}
+                          >
+                            {photo ? (
+                              <img src={photo} alt="Profile photo" />
+                            ) : (
+                              user.name.charAt(0).toUpperCase()
+                            )}
+                          </div>
+                          <div className="lx-user-info">
+                            <strong>{user.name}</strong>
+                            <small>{user.email}</small>
+                          </div>
+                        </div>
+
+                        <div className="lx-sep" />
+
+                        <button
+                          type="button"
+                          className="lx-menu-item"
+                          onClick={handleProfilePage}
+                        >
+                          <Icon name="user" />
+                          Profile
+                        </button>
+
+                        <button
+                          type="button"
+                          className="lx-menu-item danger"
+                          onClick={handleLogout}
+                        >
+                          <Icon name="logout" />
+                          Logout
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="lx-btn lx-btn-primary lx-btn-sm"
+                  onClick={() => setShowVisitorModal(true)}
+                >
+                  <Icon name="user" size={18} />
+                  Get Started
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="lx-burger"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+            >
+              <Icon name="menu" size={24} />
+            </button>
+          </div>
         </div>
-      </motion.header>
+      </header>
 
       {/* ================= MOBILE DRAWER ================= */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            className="lp-drawer-root"
+            className="lx-drawer-root"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <div className="lp-overlay" onClick={() => setMenuOpen(false)} />
+            <div className="lx-overlay" onClick={() => setMenuOpen(false)} />
 
             <motion.aside
-              className="lp-drawer"
+              className="lx-drawer"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "tween", duration: 0.28 }}
             >
-              <div className="lp-drawer-head">
+              <div className="lx-drawer-head">
                 <button
                   type="button"
-                  className="lp-brand"
+                  className="lx-brand"
                   onClick={() => {
                     setMenuOpen(false);
                     setLogoOpen(true);
@@ -611,21 +1081,23 @@ function LandingPage() {
                   <img src={logo} alt="ATS Resume Checker" />
                   <span>ATS Resume Checker</span>
                 </button>
+
                 <button
-                  className="lp-burger"
-                  style={{ display: "block" }}
+                  type="button"
+                  className="lx-burger lx-burger-in"
                   onClick={() => setMenuOpen(false)}
                   aria-label="Close menu"
                 >
-                  <Icon name="close" size={26} />
+                  <Icon name="close" size={24} />
                 </button>
               </div>
 
-              <div className="lp-drawer-links">
+              <div className="lx-drawer-links">
                 {NAV_LINKS.map((l) => (
                   <button
                     key={l.target}
-                    className="lp-drawer-item"
+                    type="button"
+                    className="lx-drawer-item"
                     onClick={() => handleNavClick(l.target)}
                   >
                     <Icon name={l.icon} size={22} />
@@ -636,9 +1108,9 @@ function LandingPage() {
 
               {user ? (
                 <>
-                  <div className="lp-drawer-user">
+                  <div className="lx-drawer-user">
                     <div
-                      className="lp-avatar big"
+                      className="lx-avatar big"
                       onClick={handlePhotoPreview}
                       style={{ cursor: photo ? "zoom-in" : "default" }}
                     >
@@ -648,22 +1120,24 @@ function LandingPage() {
                         user.name.charAt(0).toUpperCase()
                       )}
                     </div>
-                    <div className="lp-user-info">
+                    <div className="lx-user-info">
                       <strong>{user.name}</strong>
                       <small>{user.email}</small>
                     </div>
                   </div>
 
-                  <div className="lp-drawer-links">
+                  <div className="lx-drawer-links">
                     <button
-                      className="lp-drawer-item"
+                      type="button"
+                      className="lx-drawer-item"
                       onClick={handleProfilePage}
                     >
                       <Icon name="user" size={22} />
                       Profile
                     </button>
                     <button
-                      className="lp-drawer-item danger"
+                      type="button"
+                      className="lx-drawer-item danger"
                       onClick={handleLogout}
                     >
                       <Icon name="logout" size={22} />
@@ -672,9 +1146,10 @@ function LandingPage() {
                   </div>
                 </>
               ) : (
-                <div className="lp-drawer-cta">
+                <div className="lx-drawer-cta">
                   <button
-                    className="lp-btn-main"
+                    type="button"
+                    className="lx-btn lx-btn-primary"
                     onClick={() => {
                       setMenuOpen(false);
                       setShowVisitorModal(true);
@@ -690,436 +1165,399 @@ function LandingPage() {
         )}
       </AnimatePresence>
 
-      {/* ================= HERO SECTION ================= */}
-      <section className="lp-hero" id="home">
-        <div className="lp-hero-text">
-          <motion.span
-            className="lp-badge"
-            initial="hidden"
-            animate="visible"
-            custom={0}
-            variants={fadeUp}
-          >
-            ✨ Smarter Resume Insights
-          </motion.span>
+      <div className="lx-main">
+        {/* ================= HERO ================= */}
+        <section className="lx-hero" id="home">
+          <div className="lx-wrap lx-hero-grid">
+            <div className="lx-hero-text">
+              <span className="lx-live">
+                <i />
+                Smarter Resume Insights
+              </span>
 
-          <motion.h1
-            initial="hidden"
-            animate="visible"
-            custom={1}
-            variants={fadeUp}
-          >
-            Know if your resume passes the ATS{" "}
-            <span className="lp-grad">before you hit apply.</span>
-          </motion.h1>
+              <h1 className="lx-h1">
+                Know if your resume passes the ATS before you hit apply.
+              </h1>
 
-          <motion.p
-            initial="hidden"
-            animate="visible"
-            custom={2}
-            variants={fadeUp}
-          >
-            Upload your resume, tell us the role you're targeting, and get an
-            AI-powered analysis with a real ATS-style score, honest feedback,
-            and concrete suggestions to improve.
-          </motion.p>
+              <p className="lx-hero-p">
+                Upload your resume, tell us the role you're targeting, and get
+                an AI-powered analysis with a real ATS-style score, honest
+                feedback, and concrete suggestions to improve.
+              </p>
 
-          <motion.div
-            className="lp-hero-btns"
-            initial="hidden"
-            animate="visible"
-            custom={3}
-            variants={fadeUp}
-          >
-            <motion.button
-              className="lp-cta"
-              whileHover={{
-                scale: 1.04,
-                boxShadow: "0 8px 30px rgba(59,130,246,0.4)",
-              }}
-              whileTap={{ scale: 0.97 }}
-              onClick={handleCheckResumeClick}
-            >
-              Check my resume →
-            </motion.button>
-                        <button
-              className="lp-ghost"
-              onClick={() => navigate("/resume-builder")}
-            >
-              ✨ Build my resume
-            </button>
+              <div className="lx-hero-btns">
+                <button
+                  type="button"
+                  className="lx-btn lx-btn-primary"
+                  onClick={handleCheckResumeClick}
+                >
+                  Check my resume
+                  <Icon name="arrow" size={18} />
+                </button>
 
-            <button
-              className="lp-ghost"
-              onClick={() => scrollToSection("how-it-works")}
-            >
-              How it works
-            </button>
-          </motion.div>
-        </div>
+                <button
+                  type="button"
+                  className="lx-btn lx-btn-ghost"
+                  onClick={handleBuildResume}
+                >
+                  Build my resume
+                </button>
 
-        <motion.div
-          className="lp-card"
-          initial="hidden"
-          animate="visible"
-          custom={2}
-          variants={fadeUp}
-        >
-          <div className="lp-card-top">
-            <span className="lp-tag">Sample report</span>
-            <span className="lp-tag ok">Good match</span>
-          </div>
-
-          <h3>Software Engineer Resume</h3>
-
-          <div className="lp-score-row">
-            <div className="lp-score">
-              <b>78</b>
-            </div>
-
-            <div className="lp-bars">
-              <div>
-                <label>Keywords</label>
-                <div className="lp-bar"><i style={{ width: "82%" }} /></div>
-              </div>
-              <div>
-                <label>Formatting</label>
-                <div className="lp-bar"><i style={{ width: "90%" }} /></div>
-              </div>
-              <div>
-                <label>Experience</label>
-                <div className="lp-bar"><i style={{ width: "65%" }} /></div>
+                <button
+                  type="button"
+                  className="lx-btn lx-btn-link"
+                  onClick={() => scrollToSection("how-it-works")}
+                >
+                  How it works
+                </button>
               </div>
             </div>
+
+            <ScanStage />
           </div>
+        </section>
 
-          <div className="lp-note">
-            <b>Suggestion:</b> Add measurable results to your project bullet
-            points.
-          </div>
-        </motion.div>
-      </section>
+        {/* ================= WHAT'S NEW ================= */}
+        <section className="lx-sec lx-sec-flush" aria-labelledby="lx-new-h">
+          <div className="lx-wrap">
+            <div className="lx-head">
+              <h2 id="lx-new-h" className="lx-h2">
+                What's new
+              </h2>
+              <p className="lx-sub">
+                These are live now. More is on the way.
+              </p>
+            </div>
 
-      {/* ================= FEATURES ================= */}
-      <section className="features" id="features">
-        {[
-          {
-            icon: "🎯",
-            title: "Role-Specific",
-            desc: "Analysis tailored to the specific role and field you're targeting — not generic keyword matching.",
-          },
-          {
-            icon: "🤖",
-            title: "AI-Powered",
-            desc: "Powered by AI that reads and understands your resume like a real recruiter would.",
-          },
-          {
-            icon: "💡",
-            title: "Actionable Suggestions",
-            desc: "Not just a score — clear, specific suggestions on what to fix and improve.",
-          },
-        ].map((f) => (
-          <motion.div
-            key={f.title}
-            className="feature-card"
-            initial={{ opacity: 1, y: 0 }}
-            animate={{ opacity: 1, y: 0 }}
-            whileHover={{ y: -6 }}
-            transition={{ duration: 0.3 }}
-          >
-            <div className="feature-icon">{f.icon}</div>
-            <h3>{f.title}</h3>
-            <p>{f.desc}</p>
-          </motion.div>
-        ))}
-      </section>
-
-      {/* ================= BUILT FOR JOB SEEKERS ================= */}
-      <section className="lp-sec">
-        <motion.div
-          className="lp-panel"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5 }}
-        >
-          <h2 className="lp-sec-h">Built for Job Seekers</h2>
-          <p className="lp-sec-sub">
-            Our ATS checker helps you improve your resume with an AI-powered,
-            role-specific analysis.
-          </p>
-
-          <div className="lp-stats">
-            {STATS.map((s) => (
-              <div className="lp-stat" key={s.title}>
-                <span className="lp-round">
-                  <Icon name={s.icon} size={24} />
-                </span>
-                <b>{s.value}</b>
-                <strong>{s.title}</strong>
-                <p>{s.desc}</p>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-      </section>
-
-      {/* ================= HOW IT WORKS ================= */}
-      <section className="lp-sec" id="how-it-works">
-        <h2 className="lp-sec-h">How our free resume scanner works</h2>
-        <p className="lp-sec-sub">
-          Our resume ATS checker will automatically scan your resume's
-          structure, grammar, spelling, and wording to provide actionable steps
-          for improvement.
-        </p>
-
-        <div className="lp-how-grid">
-          {HOW_STEPS.map((step, i) => (
-            <motion.div
-              className="lp-how-item"
-              key={step.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ delay: (i % 2) * 0.12, duration: 0.5 }}
-            >
-              <div className="lp-how-art">
-                <StepArt kind={step.art} />
-              </div>
-              <div className="lp-how-card">
-                <h3>{step.title}</h3>
-                <p>{step.desc}</p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* ================= WHY PROFESSIONALS TRUST US ================= */}
-      <section className="lp-sec">
-        <motion.div
-          className="lp-panel"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5 }}
-        >
-          <h2 className="lp-sec-h">Why Professionals Trust Us</h2>
-          <p className="lp-sec-sub">
-            We're committed to providing the most reliable, secure, and
-            effective resume analysis tool available.
-          </p>
-
-          <div className="lp-trust">
-            {TRUST.map((t) => (
-              <div className="lp-trust-item" key={t.title}>
-                <span className="lp-round soft">
-                  <Icon name={t.icon} size={24} />
-                </span>
-                <strong>{t.title}</strong>
-                <p>{t.desc}</p>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-      </section>
-
-      {/* ================= LIST OF THE CHECKS ================= */}
-      <section className="lp-sec">
-        <motion.div
-          className="lp-checks"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.5 }}
-        >
-          <h2 className="lp-sec-h">List of the checks you'll receive:</h2>
-
-          <div className="lp-check-grid">
-            {CHECK_GROUPS.map((g) => (
-              <div className="lp-check-card" key={g.title}>
-                <div className="lp-check-head">
-                  <span className="lp-round sm">
-                    {g.letter ? g.letter : <Icon name={g.icon} size={20} />}
+            <div className="lx-new-grid">
+              {newUpdates.map((item) => (
+                <article className="lx-new-item" key={item.id}>
+                  <span className="lx-new-ico" aria-hidden="true">
+                    {item.icon}
                   </span>
-                  <h3>{g.title}</h3>
-                </div>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+
+                  {item.path && (
+                    <button
+                      type="button"
+                      className="lx-btn lx-btn-link lx-btn-inline"
+                      onClick={() => navigate(item.path)}
+                    >
+                      {item.cta || "Open"}
+                      <Icon name="arrow" size={16} />
+                    </button>
+                  )}
+                </article>
+              ))}
+            </div>
+
+            {soonUpdates.length > 0 && (
+              <div className="lx-soon">
+                <h3>Coming soon</h3>
+
                 <ul>
-                  {g.items.map((item) => (
-                    <li key={item}>
-                      <Icon name="checkc" size={16} />
-                      <span>{item}</span>
+                  {soonUpdates.map((item) => (
+                    <li key={item.id}>
+                      <span aria-hidden="true">{item.icon}</span>
+                      <div>
+                        <strong>{item.title}</strong>
+                        <p>{item.text}</p>
+                      </div>
                     </li>
                   ))}
                 </ul>
               </div>
-            ))}
-          </div>
-
-          <div className="lp-check-extra">
-            {CHECK_EXTRA.map((item) => (
-              <div className="lp-check-card" key={item}>
-                <ul>
-                  <li>
-                    <Icon name="checkc" size={18} />
-                    <strong>{item}</strong>
-                  </li>
-                </ul>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-      </section>
-
-      {/* ================= TIPS ================= */}
-      <section className="lp-sec" id="tips">
-        <h2 className="lp-sec-h">Resume tips that help you pass the ATS</h2>
-        <p className="lp-sec-sub">
-          Small changes make a big difference. Follow these before you upload
-          your resume.
-        </p>
-
-        <div className="lp-tips">
-          {TIPS.map((tip, i) => (
-            <motion.div
-              className="lp-tip"
-              key={tip.title}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ delay: (i % 3) * 0.1, duration: 0.45 }}
-              whileHover={{ y: -4 }}
-            >
-              <span className="lp-tip-num">{i + 1}</span>
-              <h3>{tip.title}</h3>
-              <p>{tip.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* ================= WHY CHOOSE OUR ATS CHECKER ================= */}
-      <section className="lp-sec lp-sec-narrow">
-        <h2 className="lp-sec-h">Why Choose Our ATS Checker?</h2>
-        <p className="lp-sec-sub">
-          Compare our comprehensive tool with other resume checkers in the
-          market.
-        </p>
-
-        <div className="lp-table-wrap">
-          <table className="lp-table">
-            <thead>
-              <tr>
-                <th scope="col">Features</th>
-                <th scope="col" className="lp-ours">Our ATS Checker</th>
-                <th scope="col">Other Tools</th>
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARE.map((row) => (
-                <tr key={row.label}>
-                  <td>
-                    {row.label}
-                    {row.soon && <span className="lp-soon">Soon</span>}
-                  </td>
-                  <td className="lp-ours">
-                    <Mark ok />
-                  </td>
-                  <td>
-                    <Mark ok={row.others} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <p className="lp-table-note">
-          Get 3 free analyses every day - no hidden costs, no subscriptions!
-        </p>
-        <button className="lp-btn2" onClick={handleCheckResumeClick}>
-          Try It Now
-        </button>
-      </section>
-
-      {/* ================= USER FEEDBACK ================= */}
-      {FEEDBACK.length > 0 && (
-        <section className="lp-sec">
-          <h2 className="lp-sec-h">What our users say</h2>
-          <p className="lp-sec-sub">Real feedback from people who tried the checker.</p>
-
-          <div className="lp-feedback">
-            {FEEDBACK.map((f) => (
-              <div className="lp-fb" key={f.name}>
-                <p>"{f.text}"</p>
-                <div className="lp-fb-who">
-                  <span className="lp-avatar">{f.name.charAt(0).toUpperCase()}</span>
-                  <div>
-                    <strong>{f.name}</strong>
-                    <small>{f.role}</small>
-                  </div>
-                </div>
-              </div>
-            ))}
+            )}
           </div>
         </section>
-      )}
 
-      {/* ================= READY TO LAND YOUR DREAM JOB ================= */}
-      <section className="lp-sec">
-        <motion.div
-          className="lp-cta2"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.5 }}
-        >
-          <h2>Ready to Land Your Dream Job?</h2>
-          <p>
-            Check your resume against the role you want and get clear fixes
-            before you apply.
-          </p>
-          <button className="lp-cta2-btn" onClick={handleCheckResumeClick}>
-            Start Free Analysis Now →
-          </button>
-          <div className="lp-cta2-points">
-            <span>3 free analyses every day</span>
-            <span>Role-specific report</span>
-            <span>AI follow-up chat</span>
+        {/* ================= FEATURES ================= */}
+        <section className="lx-sec" id="features" aria-label="Features">
+          <div className="lx-wrap">
+            <div className="lx-bento">
+              {FEATURES.map((f, i) => (
+                <article
+                  key={f.title}
+                  className={`lx-tile ${i === 0 ? "lx-tile-tall" : ""}`}
+                >
+                  <span className="lx-tile-ico">
+                    <Icon name={f.icon} size={22} />
+                  </span>
+                  <h3>{f.title}</h3>
+                  <p>{f.desc}</p>
+                  <FeatureViz kind={f.viz} />
+                </article>
+              ))}
+            </div>
           </div>
-        </motion.div>
-      </section>
+        </section>
+
+        {/* ================= ATS VISION ================= */}
+        <AtsVision onBuild={handleBuildResume} />
+
+        {/* ================= TRUTH ================= */}
+        <TruthSection onBuild={handleBuildResume} />
+
+        {/* ================= BUILT FOR JOB SEEKERS ================= */}
+        <section className="lx-sec">
+          <div className="lx-wrap">
+            <div className="lx-head">
+              <h2 className="lx-h2">Built for Job Seekers</h2>
+              <p className="lx-sub">
+                Our ATS checker helps you improve your resume with an
+                AI-powered, role-specific analysis.
+              </p>
+            </div>
+
+            <div className="lx-stats">
+              {STATS.map((s) => (
+                <div className="lx-stat" key={s.title}>
+                  <Icon name={s.icon} size={24} className="lx-stat-ico" />
+                  <b>{s.value}</b>
+                  <strong>{s.title}</strong>
+                  <p>{s.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ================= HOW IT WORKS ================= */}
+        <HowItWorks />
+
+        {/* ================= WHY PROFESSIONALS TRUST US ================= */}
+        <section className="lx-sec">
+          <div className="lx-wrap">
+            <div className="lx-head">
+              <h2 className="lx-h2">Why Professionals Trust Us</h2>
+              <p className="lx-sub">
+                We're committed to providing the most reliable, secure, and
+                effective resume analysis tool available.
+              </p>
+            </div>
+
+            <div className="lx-trust">
+              {TRUST.map((t) => (
+                <div className="lx-trust-item" key={t.title}>
+                  <span className="lx-trust-ico">
+                    <Icon name={t.icon} size={22} />
+                  </span>
+                  <div>
+                    <strong>{t.title}</strong>
+                    <p>{t.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ================= LIST OF THE CHECKS ================= */}
+        <section className="lx-sec">
+          <div className="lx-wrap">
+            <div className="lx-head">
+              <h2 className="lx-h2">List of the checks you'll receive:</h2>
+            </div>
+
+            <div className="lx-checks">
+              {CHECK_GROUPS.map((g) => (
+                <div className="lx-check-col" key={g.title}>
+                  <h3>
+                    <span className="lx-check-ico">
+                      {g.letter ? g.letter : <Icon name={g.icon} size={18} />}
+                    </span>
+                    {g.title}
+                  </h3>
+                  <ul>
+                    {g.items.map((item) => (
+                      <li key={item}>
+                        <Icon name="checkc" size={16} />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+
+              <div className="lx-check-extra">
+                {CHECK_EXTRA.map((item) => (
+                  <div className="lx-check-xitem" key={item}>
+                    <Icon name="checkc" size={18} />
+                    <strong>{item}</strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= TIPS ================= */}
+        <section className="lx-sec" id="tips">
+          <div className="lx-wrap">
+            <div className="lx-head">
+              <h2 className="lx-h2">Resume tips that help you pass the ATS</h2>
+              <p className="lx-sub">
+                Small changes make a big difference. Follow these before you
+                upload your resume.
+              </p>
+            </div>
+
+            <div className="lx-tips">
+              {TIPS.map((tip) => (
+                <div className="lx-tip" key={tip.title}>
+                  <h3>{tip.title}</h3>
+                  <p>{tip.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ================= WHY CHOOSE OUR ATS CHECKER ================= */}
+        <section className="lx-sec">
+          <div className="lx-wrap lx-narrow">
+            <div className="lx-head">
+              <h2 className="lx-h2">Why Choose Our ATS Checker?</h2>
+              <p className="lx-sub">
+                Compare our comprehensive tool with other resume checkers in
+                the market.
+              </p>
+            </div>
+
+            <div className="lx-table-wrap">
+              <table className="lx-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Features</th>
+                    <th scope="col" className="lx-ours">
+                      Our ATS Checker
+                    </th>
+                    <th scope="col">Other Tools</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {COMPARE.map((row) => (
+                    <tr key={row.label}>
+                      <td>
+                        {row.label}
+                        {row.soon && <span className="lx-soon-tag">Soon</span>}
+                      </td>
+                      <td className="lx-ours">
+                        <Mark ok />
+                      </td>
+                      <td>
+                        <Mark ok={row.others} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="lx-table-foot">
+              <p>
+                Get 3 free analyses every day - no hidden costs, no
+                subscriptions!
+              </p>
+              <button
+                type="button"
+                className="lx-btn lx-btn-primary"
+                onClick={handleCheckResumeClick}
+              >
+                Try It Now
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= USER FEEDBACK ================= */}
+        {FEEDBACK.length > 0 && (
+          <section className="lx-sec">
+            <div className="lx-wrap">
+              <div className="lx-head">
+                <h2 className="lx-h2">What our users say</h2>
+                <p className="lx-sub">
+                  Real feedback from people who tried the checker.
+                </p>
+              </div>
+
+              <div className="lx-feedback">
+                {FEEDBACK.map((f) => (
+                  <div className="lx-fb" key={f.name}>
+                    <p>"{f.text}"</p>
+                    <div className="lx-fb-who">
+                      <span className="lx-avatar">
+                        {f.name.charAt(0).toUpperCase()}
+                      </span>
+                      <div>
+                        <strong>{f.name}</strong>
+                        <small>{f.role}</small>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ================= READY TO LAND YOUR DREAM JOB ================= */}
+        <section className="lx-sec">
+          <div className="lx-wrap">
+            <div className="lx-cta2">
+              <h2>Ready to Land Your Dream Job?</h2>
+              <p>
+                Check your resume against the role you want and get clear fixes
+                before you apply.
+              </p>
+              <button
+                type="button"
+                className="lx-btn lx-btn-primary lx-btn-lg"
+                onClick={handleCheckResumeClick}
+              >
+                Start Free Analysis Now
+                <Icon name="arrow" size={18} />
+              </button>
+
+              <ul className="lx-cta2-points">
+                <li>
+                  <Icon name="tick" size={16} />3 free analyses every day
+                </li>
+                <li>
+                  <Icon name="tick" size={16} />
+                  Role-specific report
+                </li>
+                <li>
+                  <Icon name="tick" size={16} />
+                  AI follow-up chat
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
 
       {/* ================= FOOTER ================= */}
-      <motion.footer
-        className="landing-footer"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
-      >
-        <div style={{ marginBottom: "18px", lineHeight: 1.9, fontSize: "15px" }}>
-          <div>
-            <strong style={{ color: "var(--text-primary)" }}>Developed by</strong>{" "}
-            <span style={{ color: "var(--accent-blue)", fontWeight: 600 }}>
-              Shravan Lilare
-            </span>
+      <footer className="lx-footer">
+        <div className="lx-wrap">
+          <div className="lx-credits">
+            <p>
+              <strong>Developed by</strong> <span>Shravan Lilare</span>
+            </p>
+
+            <p>
+              <strong>Contributors</strong> <span>Parth Masram</span>
+              {"  ·  "}
+              <span>Sumit Mende</span>
+            </p>
           </div>
 
-          <div>
-            <strong style={{ color: "var(--text-primary)" }}>Contributors</strong>{" "}
-            <span style={{ color: "var(--accent-blue)", fontWeight: 600 }}>
-              Parth Masram
-            </span>
-            {"  ·  "}
-            <span style={{ color: "var(--accent-blue)", fontWeight: 600 }}>
-              Sumit Mende
-            </span>
-          </div>
+          <p className="lx-copy">
+            © 2026 ATS-RESUME-CHECKER Redressal Portal. All rights reserved.
+          </p>
         </div>
-
-        © 2026 ATS-RESUME-CHECKER Redressal Portal. All rights reserved.
-      </motion.footer>
+      </footer>
 
       {/* ================= LOGO PREVIEW ================= */}
       <AnimatePresence>
@@ -1242,7 +1680,7 @@ function LandingPage() {
           onClose={() => setShowVisitorModal(false)}
         />
       )}
-    </>
+    </div>
   );
 }
 
