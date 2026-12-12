@@ -13,11 +13,10 @@ An AI-powered resume analyzer that shows how well your resume fits a target role
 
 > The backend runs on Render's free tier. If nobody has used the app for a while, the first request can take up to a minute while the server wakes up.
 
-## Screenshots
-
-![Dashboard](<Screenshot 2026-10-26 093124.png>)
-![login pge](<Screenshot 2026-10-26 093323.png>)
-![Analysis](<Screenshot 2026-10-26 093422.png>)
+## Project Will Be Updated Screenshots
+![Dashboard](<Screenshot 2026-12-12 114935.png>)
+![login page](<Screenshot 2026-12-12 120253.png>)
+![Analysis](<>)
 ## Why this project
 
 Many companies use Applicant Tracking Systems (ATS) to filter applications before a recruiter reads them. Most candidates never find out why their resume was filtered out. This project gives a quick, role-specific review so you can fix problems before you apply, instead of guessing.
