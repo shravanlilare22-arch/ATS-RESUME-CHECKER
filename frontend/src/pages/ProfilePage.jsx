@@ -2,15 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "../assets/logo.png";
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.12, duration: 0.5, ease: "easeOut" },
-  }),
-};
+import "../profile.css";
 
 // ================= ICONS =================
 const ICONS = {
@@ -33,10 +25,10 @@ const ICONS = {
       <path d="M14 3v5h5M9 13h6M9 17h6" />
     </>
   ),
-  check: (
+  shield: (
     <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M8 12.5l2.5 2.5L16 9.5" />
+      <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
+      <path d="M8.5 12l2.5 2.5L16 9.5" />
     </>
   ),
   logout: (
@@ -52,6 +44,7 @@ const ICONS = {
     </>
   ),
   tick: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  plus: <path d="M12 5v14M5 12h14" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   home: (
     <>
@@ -137,6 +130,9 @@ const EMPTY_EXTRAS = {
   summary: "",
   photo: "",
 };
+
+// Resume Builder ka draft yahi key use karta hai (ResumeBuilderPage.jsx me DRAFT_KEY)
+const BUILDER_DRAFT_KEY = "resumeBuilderDraft";
 
 function loadUser() {
   try {
@@ -251,21 +247,66 @@ function fileToAvatar(file, size = 256) {
 const PHOTO_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const PHOTO_MAX_MB = 2;
 
+// ================= SEGMENTED RING =================
+// Photo ke chaaron taraf 7 hisse: har hissa profile ki ek cheez hai.
+// Cheez bhar di to wo hissa jal jata hai.
+const RING_GAP = 9;
+
+const polar = (r, deg) => {
+  const rad = ((deg - 90) * Math.PI) / 180;
+  return [60 + r * Math.cos(rad), 60 + r * Math.sin(rad)];
+};
+
+const arcPath = (r, from, to) => {
+  const [x0, y0] = polar(r, from);
+  const [x1, y1] = polar(r, to);
+  const large = to - from > 180 ? 1 : 0;
+  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+};
+
+function SegmentRing({ items, photo, initial, name }) {
+  const step = 360 / items.length;
+
+  return (
+    <div className="px-ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        {items.map((item, i) => (
+          <path
+            key={item.key}
+            d={arcPath(54, i * step + RING_GAP / 2, (i + 1) * step - RING_GAP / 2)}
+            pathLength="1"
+            className={`px-seg ${item.done ? "on" : ""}`}
+            style={{ animationDelay: `${i * 90}ms` }}
+          >
+            <title>
+              {item.label}: {item.done ? "added" : "not added yet"}
+            </title>
+          </path>
+        ))}
+      </svg>
+
+      <div className="px-avatar">
+        {photo ? <img src={photo} alt={`${name} profile`} /> : initial}
+      </div>
+    </div>
+  );
+}
+
 // ================= FORM FIELD =================
 function Field({ id, label, icon, error, hint, wide, children }) {
   return (
-    <div className={`pf-field ${wide ? "wide" : ""}`}>
-      <label className="pf-label" htmlFor={id}>
+    <div className={`px-field ${wide ? "wide" : ""}`}>
+      <label className="px-label" htmlFor={id}>
         {icon && <Icon name={icon} size={15} />}
         {label}
       </label>
       {children}
       {error ? (
-        <p className="pf-err" role="alert">
+        <p className="px-err" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="pf-hint">{hint}</p>
+        <p className="px-hint">{hint}</p>
       ) : null}
     </div>
   );
@@ -325,11 +366,12 @@ function ProfilePage() {
   const displayFirst =
     firstName.charAt(0).toUpperCase() + firstName.slice(1);
 
-  // Edit mode me upar ka avatar/naam live preview dikhata hai
+  // Edit mode me card ka avatar/naam/ring live preview dikhata hai
+  const source = editing ? draft : extras;
   const shownName = editing ? draft.name.trim() || fullName : fullName;
   const shownInitial = shownName.charAt(0).toUpperCase();
-  const shownPhoto = editing ? draft.photo : extras.photo;
-  const shownJob = editing ? draft.jobTitle.trim() : extras.jobTitle;
+  const shownPhoto = source.photo;
+  const shownJob = source.jobTitle.trim();
 
   const savedDraft = toDraft(user, extras);
   const dirty = JSON.stringify(draft) !== JSON.stringify(savedDraft);
@@ -351,11 +393,51 @@ function ProfilePage() {
     }
   };
 
+  // Profile ki details Resume Builder me bhar do (sirf wahi jagah jo builder me khaali hai)
+  const handleUseInBuilder = () => {
+    try {
+      const raw = localStorage.getItem(BUILDER_DRAFT_KEY);
+      const saved = raw ? JSON.parse(raw) : {};
+      const personal = { ...(saved.personal || {}) };
+
+      const fill = (key, value) => {
+        if (value && !String(personal[key] || "").trim()) {
+          personal[key] = value;
+        }
+      };
+
+      fill("fullName", user.name);
+      fill("email", user.email);
+      fill("phone", extras.phone);
+      fill("city", extras.location);
+      fill("linkedin", extras.linkedin);
+      fill("github", extras.github);
+      fill("portfolio", extras.website);
+
+      const summary = String(saved.summary || "").trim()
+        ? saved.summary
+        : extras.summary;
+
+      localStorage.setItem(
+        BUILDER_DRAFT_KEY,
+        JSON.stringify({ ...saved, personal, summary: summary || "" })
+      );
+    } catch (error) {
+      console.error("Could not prefill the Resume Builder:", error);
+    }
+
+    navigate("/resume-builder");
+  };
+
   // ================= EDIT MODE =================
-  const startEdit = () => {
+  const startEdit = (focusId) => {
     setDraft(toDraft(user, extras));
     setErrors({});
     setEditing(true);
+
+    if (typeof focusId === "string") {
+      setTimeout(() => document.getElementById(focusId)?.focus(), 80);
+    }
   };
 
   const cancelEdit = () => {
@@ -442,13 +524,6 @@ function ProfilePage() {
   };
 
   // ================= DISPLAY DATA =================
-  const details = [
-    { icon: "user", label: "Full name", value: fullName },
-    { icon: "mail", label: "Email address", value: user.email, copy: true },
-    { icon: "file", label: "Service", value: "ATS Resume Analyzer" },
-    { icon: "check", label: "Profile status", value: "Active", ok: true },
-  ];
-
   const contacts = [
     extras.phone && {
       icon: "phone",
@@ -477,32 +552,36 @@ function ProfilePage() {
     },
   ].filter(Boolean);
 
-  // Profile strength meter
+  // Profile strength (ring ke 7 hisse + list)
   const checklist = [
-    { label: "Photo", done: Boolean(extras.photo) },
-    { label: "Job title", done: Boolean(extras.jobTitle) },
-    { label: "Mobile number", done: Boolean(extras.phone) },
-    { label: "Location", done: Boolean(extras.location) },
-    { label: "LinkedIn", done: Boolean(extras.linkedin) },
-    { label: "GitHub", done: Boolean(extras.github) },
-    { label: "Summary", done: Boolean(extras.summary) },
+    { key: "photo", label: "Photo", done: Boolean(source.photo), focus: "pf-photo-btn" },
+    { key: "jobTitle", label: "Job title", done: Boolean(source.jobTitle.trim()), focus: "pf-jobTitle" },
+    { key: "phone", label: "Mobile number", done: Boolean(source.phone.trim()), focus: "pf-phone" },
+    { key: "location", label: "Location", done: Boolean(source.location.trim()), focus: "pf-location" },
+    { key: "linkedin", label: "LinkedIn", done: Boolean(source.linkedin.trim()), focus: "pf-linkedin" },
+    { key: "github", label: "GitHub", done: Boolean(source.github.trim()), focus: "pf-github" },
+    { key: "summary", label: "Summary", done: Boolean(source.summary.trim()), focus: "pf-summary" },
   ];
   const doneCount = checklist.filter((c) => c.done).length;
   const percent = Math.round((doneCount / checklist.length) * 100);
-  const missing = checklist.filter((c) => !c.done).map((c) => c.label);
 
   return (
-    <div className="pf-page">
+    <div className="px">
       {/* ================= TOP BAR ================= */}
-      <header className="pf-topbar">
-        <button className="pf-back" onClick={() => navigate("/ats-score")}>
+      <header className="px-topbar">
+        <button
+          type="button"
+          className="px-back"
+          onClick={() => navigate("/ats-score")}
+        >
           <Icon name="back" size={18} />
           ATS Checker
         </button>
 
         {/* Logo pe click -> bada preview */}
         <button
-          className="pf-brand"
+          type="button"
+          className="px-brand"
           onClick={() => setLogoOpen(true)}
           aria-label="View logo"
         >
@@ -511,76 +590,109 @@ function ProfilePage() {
         </button>
       </header>
 
-      <main className="pf-main">
+      <div className="px-wrap">
         {/* ================= WELCOME ================= */}
-        <motion.div
-          className="pf-welcome"
-          initial="hidden"
-          animate="visible"
-          custom={0}
-          variants={fadeUp}
-        >
-          <span className="pf-badge">MY PROFILE</span>
-          <h1>
-            Welcome, {displayFirst} <span className="pf-wave">👋</span>
-          </h1>
+        <div className="px-welcome">
+          <h1>Welcome, {displayFirst}</h1>
           <p>Your ATS Resume Checker profile</p>
-        </motion.div>
+        </div>
 
-        {/* ================= PROFILE CARD ================= */}
-        <motion.section
-          className="pf-card"
-          initial="hidden"
-          animate="visible"
-          custom={1}
-          variants={fadeUp}
-        >
-          <div className="pf-cover" />
+        <div className="px-layout">
+          {/* ================= ID CARD ================= */}
+          <aside className="px-card">
+            <SegmentRing
+              items={checklist}
+              photo={shownPhoto}
+              initial={shownInitial}
+              name={shownName}
+            />
 
-          {!editing && (
-            <button type="button" className="pf-edit" onClick={startEdit}>
-              <Icon name="edit" size={16} />
-              Edit profile
-            </button>
-          )}
+            <p className="px-ring-count">
+              {doneCount} of {checklist.length} details added
+            </p>
 
-          <div className="pf-identity">
-            <div className="pf-avatar">
-              {shownPhoto ? (
-                <img src={shownPhoto} alt={`${shownName} profile`} />
-              ) : (
-                shownInitial
-              )}
+            <h2 className="px-name">{shownName}</h2>
+
+            {shownJob && (
+              <p className="px-job">
+                <Icon name="briefcase" size={15} />
+                {shownJob}
+              </p>
+            )}
+
+            <div className="px-mail">
+              <span>{user.email}</span>
+              <button
+                type="button"
+                className="px-copy"
+                onClick={handleCopy}
+                aria-label="Copy email"
+                title={copied ? "Copied" : "Copy email"}
+              >
+                <Icon name={copied ? "tick" : "copy"} size={16} />
+              </button>
             </div>
 
-            <div className="pf-who">
-              <h2>{shownName}</h2>
-              {shownJob && (
-                <span className="pf-job">
-                  <Icon name="briefcase" size={15} />
-                  {shownJob}
-                </span>
+            <span className="px-verified">
+              <Icon name="shield" size={15} />
+              Email verified
+            </span>
+
+            <div className="px-actions">
+              <button
+                type="button"
+                className="px-btn primary"
+                onClick={() => navigate("/ats-score")}
+              >
+                <Icon name="file" size={18} />
+                Analyze My Resume
+              </button>
+
+              <button
+                type="button"
+                className="px-btn ghost"
+                onClick={handleUseInBuilder}
+                title="Fills the empty fields of the Resume Builder from this profile"
+              >
+                <Icon name="edit" size={18} />
+                Build my resume
+              </button>
+
+              {!editing && (
+                <button
+                  type="button"
+                  className="px-btn ghost"
+                  onClick={() => startEdit()}
+                >
+                  <Icon name="user" size={18} />
+                  Edit profile
+                </button>
               )}
-              <span className="pf-email-line">{user.email}</span>
-              <span className="pf-active">
-                <i /> Active Profile
-              </span>
+
+              <button
+                type="button"
+                className="px-btn danger"
+                onClick={handleLogout}
+              >
+                <Icon name="logout" size={18} />
+                Logout
+              </button>
             </div>
-          </div>
+          </aside>
 
-          {!editing ? (
-            <>
-              {/* ---------- VIEW MODE ---------- */}
-
-              {/* Profile strength */}
-              <div className="pf-block">
-                <div className={`pf-strength ${percent === 100 ? "full" : ""}`}>
-                  <div className="pf-strength-top">
-                    <span>Profile strength</span>
+          {/* ================= MAIN COLUMN ================= */}
+          <div className="px-main">
+            {!editing ? (
+              <>
+                {/* ---------- PROFILE STRENGTH ---------- */}
+                <section className="px-sec">
+                  <div className="px-sec-head">
+                    <h3>Profile strength</h3>
                     <b>{percent}%</b>
                   </div>
+
                   <div
-                    className="pf-meter"
+                    className="px-meter"
                     role="progressbar"
                     aria-label="Profile strength"
                     aria-valuemin={0}
@@ -590,339 +702,310 @@ function ProfilePage() {
                     <i style={{ width: `${percent}%` }} />
                   </div>
 
-                  {missing.length > 0 ? (
-                    <div className="pf-missing">
-                      {missing.map((m) => (
-                        <button
-                          type="button"
-                          key={m}
-                          className="pf-miss"
-                          onClick={startEdit}
-                        >
-                          + {m}
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="pf-done">Your profile is complete.</p>
-                  )}
-                </div>
-              </div>
-
-              {/* About */}
-              {extras.summary && (
-                <div className="pf-block">
-                  <h4 className="pf-sec-label">About</h4>
-                  <p className="pf-summary">{extras.summary}</p>
-                </div>
-              )}
-
-              {/* Contact & links */}
-              {contacts.length > 0 && (
-                <div className="pf-block">
-                  <h4 className="pf-sec-label">Contact &amp; links</h4>
-                  <div className="pf-contact-grid">
-                    {contacts.map((c) => {
-                      const isTel = c.href?.startsWith("tel:");
-                      const inner = (
-                        <>
-                          <span className="pf-c-icon">
-                            <Icon name={c.icon} size={18} />
-                          </span>
-                          <span className="pf-c-body">
-                            <span className="pf-c-label">{c.label}</span>
-                            <span className="pf-c-value">{c.value}</span>
-                          </span>
-                          {c.href && !isTel && (
-                            <span className="pf-c-arrow">
-                              <Icon name="arrow" size={16} />
-                            </span>
-                          )}
-                        </>
-                      );
-
-                      return c.href ? (
-                        <a
-                          key={c.label}
-                          className="pf-c-card link"
-                          href={c.href}
-                          target={isTel ? undefined : "_blank"}
-                          rel="noreferrer"
-                        >
-                          {inner}
-                        </a>
-                      ) : (
-                        <div key={c.label} className="pf-c-card">
-                          {inner}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Account */}
-              <div className="pf-block">
-                <h4 className="pf-sec-label">Account</h4>
-                <div className="pf-grid">
-                  {details.map((d) => (
-                    <div className="pf-item" key={d.label}>
-                      <div className="pf-item-icon">
-                        <Icon name={d.icon} size={20} />
-                      </div>
-
-                      <div className="pf-item-body">
-                        <span className="pf-item-label">{d.label}</span>
-                        <span className={`pf-item-value ${d.ok ? "ok" : ""}`}>
-                          {d.value}
+                  <ul className="px-checks">
+                    {checklist.map((item) => (
+                      <li key={item.key} className={item.done ? "done" : ""}>
+                        <span className="px-check-ico">
+                          <Icon name={item.done ? "tick" : "plus"} size={14} />
                         </span>
-                      </div>
+                        <span className="px-check-label">{item.label}</span>
 
-                      {d.copy && (
-                        <button
-                          className="pf-copy"
-                          onClick={handleCopy}
-                          aria-label="Copy email"
-                          title={copied ? "Copied" : "Copy email"}
-                        >
-                          <Icon name={copied ? "tick" : "copy"} size={16} />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
+                        {item.done ? (
+                          <span className="px-check-state">Added</span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="px-add"
+                            onClick={() => startEdit(item.focus)}
+                          >
+                            Add
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
 
-              <div className="pf-actions">
-                <button
-                  className="pf-btn primary"
-                  onClick={() => navigate("/ats-score")}
-                >
-                  <Icon name="file" size={18} />
-                  Analyze My Resume
-                </button>
-
-                <button className="pf-btn danger" onClick={handleLogout}>
-                  <Icon name="logout" size={18} />
-                  Logout
-                </button>
-              </div>
-            </>
-          ) : (
-            /* ---------- EDIT MODE (same card) ---------- */
-            <form className="pf-form" onSubmit={handleSave} noValidate>
-              <div className="pf-sec-head">
-                <Icon name="user" size={20} />
-                <h3>Personal Information</h3>
-              </div>
-
-              {/* Photo */}
-              <div className="pf-photo-box">
-                <div className="pf-photo-avatar">
-                  {draft.photo ? (
-                    <img src={draft.photo} alt="Profile preview" />
-                  ) : (
-                    <Icon name="camera" size={30} />
+                  {percent === 100 && (
+                    <p className="px-done">Your profile is complete.</p>
                   )}
+                </section>
+
+                {/* ---------- ABOUT ---------- */}
+                {extras.summary && (
+                  <section className="px-sec">
+                    <div className="px-sec-head">
+                      <h3>About</h3>
+                    </div>
+                    <p className="px-summary">{extras.summary}</p>
+                  </section>
+                )}
+
+                {/* ---------- CONTACT & LINKS ---------- */}
+                {contacts.length > 0 && (
+                  <section className="px-sec">
+                    <div className="px-sec-head">
+                      <h3>Contact &amp; links</h3>
+                    </div>
+
+                    <ul className="px-rows">
+                      {contacts.map((c) => {
+                        const isTel = c.href?.startsWith("tel:");
+
+                        const inner = (
+                          <>
+                            <span className="px-row-ico">
+                              <Icon name={c.icon} size={18} />
+                            </span>
+                            <span className="px-row-body">
+                              <span className="px-row-label">{c.label}</span>
+                              <span className="px-row-value">{c.value}</span>
+                            </span>
+                            {c.href && !isTel && (
+                              <span className="px-row-arrow">
+                                <Icon name="arrow" size={16} />
+                              </span>
+                            )}
+                          </>
+                        );
+
+                        return (
+                          <li key={c.label}>
+                            {c.href ? (
+                              <a
+                                className="px-row link"
+                                href={c.href}
+                                target={isTel ? undefined : "_blank"}
+                                rel="noreferrer"
+                              >
+                                {inner}
+                              </a>
+                            ) : (
+                              <div className="px-row">{inner}</div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                )}
+              </>
+            ) : (
+              /* ---------- EDIT MODE ---------- */
+              <form className="px-form" onSubmit={handleSave} noValidate>
+                <div className="px-sec-head">
+                  <h3>Personal information</h3>
                 </div>
 
-                <div className="pf-photo-info">
-                  <div className="pf-photo-title">
-                    PROFILE PHOTO
-                    <span className={`pf-pill ${draft.photo ? "on" : ""}`}>
-                      {draft.photo ? "Added" : "Not added"}
-                    </span>
-                  </div>
-                  <p className="pf-hint">
-                    Professional headshot recommended (PNG, JPG or WebP, up to{" "}
-                    {PHOTO_MAX_MB} MB).
-                  </p>
-
-                  <div className="pf-photo-btns">
-                    <button
-                      type="button"
-                      className="pf-small"
-                      onClick={() => fileRef.current?.click()}
-                    >
-                      <Icon name="upload" size={15} />
-                      {draft.photo ? "Change Photo" : "Upload Photo"}
-                    </button>
-
-                    {draft.photo && (
-                      <button
-                        type="button"
-                        className="pf-small danger"
-                        onClick={removePhoto}
-                      >
-                        <Icon name="trash" size={15} />
-                        Remove
-                      </button>
+                {/* Photo */}
+                <div className="px-photo">
+                  <div className="px-photo-pic">
+                    {draft.photo ? (
+                      <img src={draft.photo} alt="Profile preview" />
+                    ) : (
+                      <Icon name="camera" size={28} />
                     )}
                   </div>
 
-                  {errors.photo && (
-                    <p className="pf-err" role="alert">
-                      {errors.photo}
+                  <div className="px-photo-info">
+                    <div className="px-photo-title">
+                      Profile photo
+                      <span className={`px-pill ${draft.photo ? "on" : ""}`}>
+                        {draft.photo ? "Added" : "Not added"}
+                      </span>
+                    </div>
+
+                    <p className="px-hint">
+                      Professional headshot recommended (PNG, JPG or WebP, up to{" "}
+                      {PHOTO_MAX_MB} MB).
                     </p>
-                  )}
 
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={handlePhoto}
-                    hidden
-                  />
-                </div>
-              </div>
+                    <div className="px-photo-btns">
+                      <button
+                        type="button"
+                        id="pf-photo-btn"
+                        className="px-small"
+                        onClick={() => fileRef.current?.click()}
+                      >
+                        <Icon name="upload" size={15} />
+                        {draft.photo ? "Change photo" : "Upload photo"}
+                      </button>
 
-              {/* Fields */}
-              <div className="pf-form-grid">
-                <Field id="pf-name" label="Full name" icon="user" error={errors.name}>
-                  <input
-                    id="pf-name"
-                    className={`pf-input ${errors.name ? "bad" : ""}`}
-                    value={draft.name}
-                    onChange={setField("name")}
-                    maxLength={60}
-                    autoComplete="name"
-                    placeholder="Your name"
-                  />
-                </Field>
+                      {draft.photo && (
+                        <button
+                          type="button"
+                          className="px-small danger"
+                          onClick={removePhoto}
+                        >
+                          <Icon name="trash" size={15} />
+                          Remove
+                        </button>
+                      )}
+                    </div>
 
-                <Field
-                  id="pf-jobTitle"
-                  label="Job title / target role"
-                  icon="briefcase"
-                  error={errors.jobTitle}
-                >
-                  <input
-                    id="pf-jobTitle"
-                    className={`pf-input ${errors.jobTitle ? "bad" : ""}`}
-                    value={draft.jobTitle}
-                    onChange={setField("jobTitle")}
-                    maxLength={80}
-                    placeholder="e.g. Web Developer"
-                  />
-                </Field>
+                    {errors.photo && (
+                      <p className="px-err" role="alert">
+                        {errors.photo}
+                      </p>
+                    )}
 
-                <Field
-                  id="pf-email"
-                  label="Email"
-                  icon="mail"
-                  hint="Verified email, so it can't be changed."
-                >
-                  <div className="pf-lock">
                     <input
-                      id="pf-email"
-                      className="pf-input"
-                      value={user.email || ""}
-                      disabled
-                      readOnly
+                      ref={fileRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={handlePhoto}
+                      hidden
                     />
-                    <Icon name="lock" size={16} />
                   </div>
-                </Field>
+                </div>
 
-                <Field id="pf-phone" label="Mobile number" icon="phone" error={errors.phone}>
-                  <input
-                    id="pf-phone"
-                    className={`pf-input ${errors.phone ? "bad" : ""}`}
-                    type="tel"
-                    inputMode="tel"
-                    value={draft.phone}
-                    onChange={setField("phone")}
-                    autoComplete="tel"
-                    placeholder="+91 98765 43210"
-                  />
-                </Field>
+                {/* Fields */}
+                <div className="px-form-grid">
+                  <Field id="pf-name" label="Full name" icon="user" error={errors.name}>
+                    <input
+                      id="pf-name"
+                      className={`px-input ${errors.name ? "bad" : ""}`}
+                      value={draft.name}
+                      onChange={setField("name")}
+                      maxLength={60}
+                      autoComplete="name"
+                      placeholder="Your name"
+                    />
+                  </Field>
 
-                <Field id="pf-location" label="Location" icon="pin" error={errors.location}>
-                  <input
-                    id="pf-location"
-                    className={`pf-input ${errors.location ? "bad" : ""}`}
-                    value={draft.location}
-                    onChange={setField("location")}
-                    maxLength={80}
-                    placeholder="City, State"
-                  />
-                </Field>
+                  <Field
+                    id="pf-jobTitle"
+                    label="Job title / target role"
+                    icon="briefcase"
+                    error={errors.jobTitle}
+                  >
+                    <input
+                      id="pf-jobTitle"
+                      className={`px-input ${errors.jobTitle ? "bad" : ""}`}
+                      value={draft.jobTitle}
+                      onChange={setField("jobTitle")}
+                      maxLength={80}
+                      placeholder="e.g. Web Developer"
+                    />
+                  </Field>
 
-                <Field
-                  id="pf-website"
-                  label="Portfolio / website"
-                  icon="globe"
-                  error={errors.website}
-                >
-                  <input
+                  <Field
+                    id="pf-email"
+                    label="Email"
+                    icon="mail"
+                    hint="Verified email, so it can't be changed."
+                  >
+                    <div className="px-lock">
+                      <input
+                        id="pf-email"
+                        className="px-input"
+                        value={user.email || ""}
+                        disabled
+                        readOnly
+                      />
+                      <Icon name="lock" size={16} />
+                    </div>
+                  </Field>
+
+                  <Field id="pf-phone" label="Mobile number" icon="phone" error={errors.phone}>
+                    <input
+                      id="pf-phone"
+                      className={`px-input ${errors.phone ? "bad" : ""}`}
+                      type="tel"
+                      inputMode="tel"
+                      value={draft.phone}
+                      onChange={setField("phone")}
+                      autoComplete="tel"
+                      placeholder="+91 98765 43210"
+                    />
+                  </Field>
+
+                  <Field id="pf-location" label="Location" icon="pin" error={errors.location}>
+                    <input
+                      id="pf-location"
+                      className={`px-input ${errors.location ? "bad" : ""}`}
+                      value={draft.location}
+                      onChange={setField("location")}
+                      maxLength={80}
+                      placeholder="City, State"
+                    />
+                  </Field>
+
+                  <Field
                     id="pf-website"
-                    className={`pf-input ${errors.website ? "bad" : ""}`}
-                    inputMode="url"
-                    value={draft.website}
-                    onChange={setField("website")}
-                    placeholder="https://yourname.dev"
-                  />
-                </Field>
+                    label="Portfolio / website"
+                    icon="globe"
+                    error={errors.website}
+                  >
+                    <input
+                      id="pf-website"
+                      className={`px-input ${errors.website ? "bad" : ""}`}
+                      inputMode="url"
+                      value={draft.website}
+                      onChange={setField("website")}
+                      placeholder="https://yourname.dev"
+                    />
+                  </Field>
 
-                <Field id="pf-linkedin" label="LinkedIn" icon="link" error={errors.linkedin}>
-                  <input
-                    id="pf-linkedin"
-                    className={`pf-input ${errors.linkedin ? "bad" : ""}`}
-                    inputMode="url"
-                    value={draft.linkedin}
-                    onChange={setField("linkedin")}
-                    placeholder="linkedin.com/in/yourname"
-                  />
-                </Field>
+                  <Field id="pf-linkedin" label="LinkedIn" icon="link" error={errors.linkedin}>
+                    <input
+                      id="pf-linkedin"
+                      className={`px-input ${errors.linkedin ? "bad" : ""}`}
+                      inputMode="url"
+                      value={draft.linkedin}
+                      onChange={setField("linkedin")}
+                      placeholder="linkedin.com/in/yourname"
+                    />
+                  </Field>
 
-                <Field id="pf-github" label="GitHub" icon="code" error={errors.github}>
-                  <input
-                    id="pf-github"
-                    className={`pf-input ${errors.github ? "bad" : ""}`}
-                    inputMode="url"
-                    value={draft.github}
-                    onChange={setField("github")}
-                    placeholder="github.com/yourname"
-                  />
-                </Field>
+                  <Field id="pf-github" label="GitHub" icon="code" error={errors.github}>
+                    <input
+                      id="pf-github"
+                      className={`px-input ${errors.github ? "bad" : ""}`}
+                      inputMode="url"
+                      value={draft.github}
+                      onChange={setField("github")}
+                      placeholder="github.com/yourname"
+                    />
+                  </Field>
 
-                <Field
-                  id="pf-summary"
-                  label="Professional summary"
-                  wide
-                  hint={`${draft.summary.length}/500 characters`}
-                >
-                  <textarea
+                  <Field
                     id="pf-summary"
-                    className="pf-input pf-textarea"
-                    rows={4}
-                    maxLength={500}
-                    value={draft.summary}
-                    onChange={setField("summary")}
-                    placeholder="2-3 lines about your skills, projects and the role you want."
-                  />
-                </Field>
-              </div>
+                    label="Professional summary"
+                    wide
+                    hint={`${draft.summary.length}/500 characters`}
+                  >
+                    <textarea
+                      id="pf-summary"
+                      className="px-input px-textarea"
+                      rows={4}
+                      maxLength={500}
+                      value={draft.summary}
+                      onChange={setField("summary")}
+                      placeholder="2-3 lines about your skills, projects and the role you want."
+                    />
+                  </Field>
+                </div>
 
-              <div className="pf-form-actions">
-                <button type="button" className="pf-reset" onClick={cancelEdit}>
-                  Cancel
-                </button>
-                <button type="submit" className="pf-save" disabled={!dirty}>
-                  <Icon name="tick" size={18} />
-                  Save changes
-                </button>
-              </div>
-            </form>
-          )}
-        </motion.section>
-      </main>
+                <div className="px-form-actions">
+                  <button type="button" className="px-reset" onClick={cancelEdit}>
+                    Cancel
+                  </button>
+                  <button type="submit" className="px-save" disabled={!dirty}>
+                    <Icon name="tick" size={18} />
+                    Save changes
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
 
       {/* ================= TOAST ================= */}
       <AnimatePresence>
         {status && (
           <motion.div
-            className={`pf-toast ${status.type}`}
+            className={`px-toast ${status.type}`}
             role="status"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -954,6 +1037,7 @@ function ProfilePage() {
               onClick={(e) => e.stopPropagation()}
             >
               <button
+                type="button"
                 className="pf-lightbox-close"
                 onClick={() => setLogoOpen(false)}
                 aria-label="Close"
@@ -971,6 +1055,7 @@ function ProfilePage() {
               <p>Know if your resume passes the ATS before you hit apply.</p>
 
               <button
+                type="button"
                 className="pf-lightbox-home"
                 onClick={() => navigate("/")}
               >

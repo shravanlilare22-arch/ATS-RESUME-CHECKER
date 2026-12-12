@@ -5073,3 +5073,200 @@ button.rb-score-btn:hover svg {
 .rb-honesty ul {
   text-align: left;
 }
+/* =========================================================
+   EMAIL / OTP POPUP (NameEmailModal) - naye theme me
+   ========================================================= */
+.lx .modal-backdrop {
+  background: rgba(3, 7, 15, 0.74);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.lx .modal-box {
+  position: relative;
+  width: 420px;
+  padding: 34px 32px 30px;
+  border: 1px solid var(--lx-line-strong);
+  border-radius: 18px;
+  background: #0b1527;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  text-align: left;
+  overflow: hidden;
+}
+
+/* upar patli scan-line */
+.lx .modal-box::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--lx-scan), transparent);
+}
+
+.lx .modal-box h3 {
+  margin: 0 0 8px;
+  font-family: var(--lx-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--lx-text);
+}
+
+.lx .modal-box .modal-subtext {
+  margin: 0 0 24px;
+  color: var(--lx-text-2);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.lx .modal-box .form-group {
+  margin-bottom: 16px;
+}
+
+.lx .modal-box label {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--lx-text-2);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.lx .modal-box .text-input {
+  padding: 13px 14px;
+  border: 1px solid var(--lx-line-strong);
+  border-radius: 10px;
+  background: #070d1a;
+  color: var(--lx-text);
+  font-family: var(--lx-body);
+  font-size: 15px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lx .modal-box .text-input::placeholder {
+  color: var(--lx-text-3);
+}
+
+.lx .modal-box .text-input:focus {
+  outline: none;
+  border-color: var(--lx-scan);
+  box-shadow: 0 0 0 3px rgba(53, 214, 228, 0.18);
+}
+
+.lx .modal-box .text-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 6-digit OTP box */
+.lx .modal-box .text-input[autocomplete="one-time-code"] {
+  font-family: var(--lx-mono);
+  font-size: 20px;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+.lx .modal-box .error,
+.lx .modal-box .success {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.lx .modal-box .error {
+  border: 1px solid rgba(255, 122, 107, 0.4);
+  background: rgba(255, 122, 107, 0.1);
+  color: #ff9b8f;
+}
+
+.lx .modal-box .success {
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  background: rgba(74, 222, 128, 0.1);
+  color: var(--lx-match);
+}
+
+.lx .modal-box .button-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.lx .modal-box button[type="submit"] {
+  flex: 1;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--lx-scan);
+  box-shadow: none;
+  color: #04222a;
+  font-family: var(--lx-body);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lx .modal-box button[type="submit"]:hover:not(:disabled) {
+  background: #5ce2ee;
+  filter: none;
+  transform: translateY(-1px);
+}
+
+.lx .modal-box button[type="submit"]:disabled {
+  background: rgba(53, 214, 228, 0.35);
+  color: #d4f4f7;
+  cursor: not-allowed;
+}
+
+.lx .modal-box button.secondary {
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid var(--lx-line-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--lx-text-2);
+  font-family: var(--lx-body);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.lx .modal-box button.secondary:hover:not(:disabled) {
+  border-color: var(--lx-scan);
+  background: var(--lx-scan-dim);
+  color: var(--lx-text);
+}
+
+.lx .modal-box button.secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* OTP step ke 2 paragraphs me inline style hai, isliye !important */
+.lx .modal-box p[style*="font-weight"] {
+  margin: 0 0 22px !important;
+  padding: 10px 14px;
+  border: 1px solid var(--lx-line-strong);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--lx-text);
+  font-family: var(--lx-mono);
+  font-size: 14px;
+  text-align: left !important;
+  overflow-wrap: anywhere;
+}
+
+.lx .modal-box p[style*="font-size"] {
+  margin-top: 18px !important;
+  color: var(--lx-text-3) !important;
+  font-size: 13px !important;
+  text-align: left !important;
+}
+
+@media (max-width: 480px) {
+  .lx .modal-box {
+    padding: 30px 22px 24px;
+  }
+}
