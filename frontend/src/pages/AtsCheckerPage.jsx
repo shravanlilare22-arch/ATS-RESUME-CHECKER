@@ -1,11 +1,21 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { analyzeResume, chatAboutResume, getUsageStatus, matchJobDescription } from "../services/api";
+import {
+  analyzeResume,
+  chatAboutResume,
+  getUsageStatus,
+  matchJobDescription,
+} from "../services/api";
 import { getProfilePhoto } from "../services/profileStore";
-import {getFriendlyError,isRetryableError,validateResumeFile,validateTargetRole,} from "../utils/validation";
+import {
+  getFriendlyError,
+  isRetryableError,
+  validateResumeFile,
+  validateTargetRole,
+} from "../utils/validation";
 import { generateAtsReport } from "../utils/generateReport";
-import "../App.css";
+import "../ats.css";
 
 // ================= CONSTANTS =================
 const SESSION_MESSAGE =
@@ -16,6 +26,57 @@ const MIN_JD_LENGTH = 50;
 const MAX_JD_LENGTH = 8000;
 
 const isAuthError = (err) => [401, 403].includes(err?.response?.status);
+
+// ================= ICONS =================
+const ICONS = {
+  back: <path d="M19 12H5M12 19l-7-7 7-7" />,
+  doc: (
+    <>
+      <path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z" />
+      <path d="M14 3v5h5M9 13h6M9 17h6" />
+    </>
+  ),
+  spark: <path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />,
+  upload: <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />,
+  download: <path d="M12 4v12M7 11l5 5 5-5M4 20h16" />,
+  edit: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
+  tick: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  chevron: <path d="M6 9l6 6 6-6" />,
+  chat: <path d="M21 12a8 8 0 01-11.5 7.2L4 20l1-4.5A8 8 0 1121 12z" />,
+  send: <path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" />,
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+    </>
+  ),
+  logout: (
+    <>
+      <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+      <path d="M16 17l5-5-5-5M21 12H9" />
+    </>
+  ),
+};
+
+function Icon({ name, size = 20, className = "" }) {
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {ICONS[name]}
+    </svg>
+  );
+}
 
 // ================= GAUGE =================
 const GAUGE_R = 80;
@@ -74,9 +135,9 @@ function GaugeScore({ value }) {
   });
 
   return (
-    <div className="gx-block">
-      <div className="gx">
-        <svg viewBox="0 0 200 118" className="gx-svg">
+    <div className="ax-gauge">
+      <div className="ax-gauge-box">
+        <svg viewBox="0 0 200 118" className="ax-gauge-svg">
           {ticks.map((t) => (
             <line
               key={t.key}
@@ -128,22 +189,22 @@ function GaugeScore({ value }) {
             />
           )}
 
-          <text x="20" y="114" textAnchor="middle" className="gx-end">
+          <text x="20" y="114" textAnchor="middle" className="ax-gauge-end">
             0
           </text>
-          <text x="180" y="114" textAnchor="middle" className="gx-end">
+          <text x="180" y="114" textAnchor="middle" className="ax-gauge-end">
             100
           </text>
         </svg>
 
-        <div className="gx-value">
-          <span className="gx-number">{display}</span>
-          <span className="gx-outof">/100</span>
+        <div className="ax-gauge-value">
+          <span className="ax-gauge-number">{display}</span>
+          <span className="ax-gauge-outof">/100</span>
         </div>
       </div>
 
       <span
-        className="gx-badge"
+        className="ax-gauge-badge"
         style={{
           color: meta.color,
           background: `${meta.color}1f`,
@@ -159,6 +220,7 @@ function GaugeScore({ value }) {
 // ================= PROFILE MENU =================
 function ProfileMenu() {
   const navigate = useNavigate();
+  const wrapRef = useRef(null);
 
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -202,6 +264,20 @@ function ProfileMenu() {
     }
   }, [user?.email]);
 
+  // Bahar click karne par dropdown band
+  useEffect(() => {
+    if (!profileOpen) return undefined;
+
+    const onOutside = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setProfileOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, [profileOpen]);
+
   const handleLogout = () => {
     localStorage.removeItem("visitorProfile");
     sessionStorage.removeItem("visitorSubmitted");
@@ -217,99 +293,79 @@ function ProfileMenu() {
     return (
       <button
         type="button"
-        className="ats-profile-button"
+        className="ax-chip"
         onClick={() => navigate("/")}
       >
-        👤 Get Started
+        <Icon name="user" size={18} />
+        Get Started
       </button>
     );
   }
 
+  const initial = user.name?.charAt(0).toUpperCase() || "U";
+
   return (
-    <div className="ats-profile-wrapper">
+    <div className="ax-profile" ref={wrapRef}>
       <button
         type="button"
-        className="ats-profile-button"
+        className={`ax-chip ${profileOpen ? "open" : ""}`}
         onClick={() => setProfileOpen((prev) => !prev)}
+        aria-expanded={profileOpen}
       >
-        <span className="ats-profile-avatar-small">
-          {profilePhoto ? (
-            <img
-              src={profilePhoto}
-              alt="Profile"
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                borderRadius: "50%",
-                display: "block",
-              }}
-            />
-          ) : (
-            user.name?.charAt(0).toUpperCase() || "U"
-          )}
+        <span className="ax-avatar">
+          {profilePhoto ? <img src={profilePhoto} alt="Profile" /> : initial}
         </span>
 
-        <span className="ats-profile-name">{user.name}</span>
+        <span className="ax-chip-name">{user.name}</span>
 
-        <span className="ats-profile-arrow">
-          {profileOpen ? "▲" : "▼"}
-        </span>
+        <Icon name="chevron" size={16} className="ax-chev" />
       </button>
 
       <AnimatePresence>
         {profileOpen && (
           <motion.div
-            className="ats-profile-dropdown"
+            className="ax-dropdown"
             initial={{ opacity: 0, y: -8, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.18 }}
           >
-            <div className="ats-profile-dropdown-header">
-              <div className="ats-profile-avatar-large">
+            <div className="ax-user-box">
+              <span className="ax-avatar big">
                 {profilePhoto ? (
-                  <img
-                    src={profilePhoto}
-                    alt="Profile"
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      borderRadius: "50%",
-                      display: "block",
-                    }}
-                  />
+                  <img src={profilePhoto} alt="Profile" />
                 ) : (
-                  user.name?.charAt(0).toUpperCase() || "U"
+                  initial
                 )}
-              </div>
+              </span>
 
-              <div className="ats-profile-user-info">
+              <div className="ax-user-info">
                 <strong>{user.name}</strong>
-                <span>{user.email}</span>
+                <small>{user.email}</small>
               </div>
             </div>
 
-            <div className="ats-profile-divider"></div>
+            <div className="ax-sep" />
 
             <button
               type="button"
-              className="ats-profile-menu-item"
+              className="ax-menu-item"
               onClick={() => {
                 setProfileOpen(false);
                 navigate("/profile");
               }}
             >
-              👤 Profile
+              <Icon name="user" size={18} />
+              Profile
             </button>
 
             <button
               type="button"
-              className="ats-profile-menu-item ats-logout-item"
+              className="ax-menu-item danger"
               onClick={handleLogout}
             >
-              🚪 Logout
+              <Icon name="logout" size={18} />
+              Logout
             </button>
           </motion.div>
         )}
@@ -337,12 +393,14 @@ function AtsCheckerPage() {
   const [slowLoading, setSlowLoading] = useState(false);
   const [retryable, setRetryable] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
-    // Job description match
+
+  // Job description match
   const [jdText, setJdText] = useState("");
   const [jdResult, setJdResult] = useState(null);
   const [jdLoading, setJdLoading] = useState(false);
   const [jdError, setJdError] = useState("");
-    // PDF report
+
+  // PDF report
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfError, setPdfError] = useState("");
 
@@ -416,6 +474,8 @@ function AtsCheckerPage() {
     handleFile(e.dataTransfer.files[0]);
   };
 
+  const openFilePicker = () => document.getElementById("fileInput")?.click();
+
   // Resume analysis
   const runAnalysis = async () => {
     setError("");
@@ -487,7 +547,8 @@ function AtsCheckerPage() {
 
     runAnalysis();
   };
-    // ---------- Job description match ----------
+
+  // ---------- Job description match ----------
   const resetJdMatch = () => {
     setJdText("");
     setJdResult(null);
@@ -512,7 +573,9 @@ function AtsCheckerPage() {
     }
 
     if (text.length > MAX_JD_LENGTH) {
-      setJdError("Job description is too long. Please keep it under 8000 characters.");
+      setJdError(
+        "Job description is too long. Please keep it under 8000 characters."
+      );
       return;
     }
 
@@ -536,7 +599,8 @@ function AtsCheckerPage() {
       setJdLoading(false);
     }
   };
-    // ---------- PDF report ----------
+
+  // ---------- PDF report ----------
   const handleDownloadReport = async () => {
     if (!result || pdfLoading) return;
 
@@ -637,213 +701,146 @@ function AtsCheckerPage() {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages, chatLoading]);
 
-  const fadeUp = {
-    hidden: { opacity: 0, y: 20 },
-    visible: (i = 0) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        delay: i * 0.08,
-        duration: 0.5,
-        ease: "easeOut",
-      },
-    }),
-  };
+  // ---------- derived values ----------
+  const strengthCount = result?.strengths?.length ?? 0;
+  const weaknessCount = result?.weaknesses?.length ?? 0;
+  const missingCount = result?.missing_skills?.length ?? 0;
+  const balanceTotal = strengthCount + weaknessCount;
+  const strengthPct =
+    balanceTotal === 0 ? 0 : Math.round((strengthCount / balanceTotal) * 100);
+
+  const usageLimit = usage?.free_limit ?? 3;
+  const usageUsed = usage?.free_used ?? 0;
+  const usageLeft = usage?.free_remaining ?? 0;
 
   return (
-    <div className="page">
-      <div className="container">
-        <motion.header
-          className="header"
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+    <div className="ax">
+      {/* ================= TOP BAR ================= */}
+      <header className="ax-topbar">
+        <button
+          type="button"
+          className="ax-back"
+          onClick={() => navigate("/")}
         >
-          <div className="ats-header-topbar">
-            <button
-              type="button"
-              className="ats-back-btn"
-              onClick={() => navigate("/")}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-              </svg>
-              <span>Back</span>
-            </button>
+          <Icon name="back" size={18} />
+          Back
+        </button>
 
-            
-          </div>
+        <ProfileMenu />
+      </header>
 
+      <div className="ax-wrap">
+        <div className="ax-head">
           <h1>ATS Resume Checker</h1>
+          <p>Upload your resume and tell us your target role.</p>
+        </div>
 
-          <p className="subtitle">
-            Upload your resume and tell us your target role.
-          </p>
-        </motion.header>
+        {/* ================= DAILY USAGE ================= */}
+        <section className="ax-usage">
+          <div className="ax-usage-top">
+            <span className="ax-usage-ico" aria-hidden="true">
+              <Icon name="spark" size={20} />
+            </span>
 
-        {/* DAILY USAGE */}
-        <motion.section
-          className="usage-card"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-        >
-          <div className="usage-card-top">
-            <div className="usage-icon" aria-hidden="true">
-              ✦
-            </div>
-
-            <div className="usage-heading">
+            <div>
               <h3>Daily Free Analyses</h3>
               <p>Your daily resume analysis allowance</p>
             </div>
 
-            <span className="usage-plan-badge">FREE PLAN</span>
+            <span className="ax-plan">FREE PLAN</span>
           </div>
 
           {usageLoading ? (
-            <p className="usage-loading">
-              Loading your daily allowance...
-            </p>
+            <p className="ax-usage-note">Loading your daily allowance...</p>
           ) : usage ? (
             <>
-              <div className="usage-count-row">
+              <div className="ax-usage-count">
                 <div>
-                  <span className="usage-count">
-                    {usage.free_remaining ?? 0}
-                  </span>
-
-                  <span className="usage-total">
-                    {" "}of {usage.free_limit ?? 3} remaining
-                  </span>
+                  <b>{usageLeft}</b>
+                  <span> of {usageLimit} remaining</span>
                 </div>
 
-                <span className="usage-used">
-                  {usage.free_used ?? 0} used today
-                </span>
+                <span className="ax-usage-used">{usageUsed} used today</span>
               </div>
 
               <div
-                className="usage-progress-track"
+                className="ax-segs"
+                style={{
+                  gridTemplateColumns: `repeat(${usageLimit}, 1fr)`,
+                }}
                 role="progressbar"
                 aria-label="Daily free analyses used"
                 aria-valuemin={0}
-                aria-valuemax={usage.free_limit ?? 3}
-                aria-valuenow={usage.free_used ?? 0}
+                aria-valuemax={usageLimit}
+                aria-valuenow={usageUsed}
               >
-                <div
-                  className={`usage-progress-fill ${
-                    usage.free_remaining === 0
-                      ? "usage-progress-empty"
-                      : ""
-                  }`}
-                  style={{
-                    width: `${Math.min(
-                      100,
-                      Math.max(
-                        0,
-                        ((usage.free_used ?? 0) /
-                          Math.max(usage.free_limit ?? 3, 1)) *
-                          100
-                      )
-                    )}%`,
-                  }}
-                />
-              </div>
-
-              <div className="usage-steps" aria-hidden="true">
-                {[1, 2, 3].map((step) => (
-                  <span
-                    key={step}
-                    className={
-                      step <= (usage.free_used ?? 0)
-                        ? "usage-step usage-step-used"
-                        : "usage-step"
-                    }
-                  />
+                {Array.from({ length: usageLimit }, (_, i) => (
+                  <i key={i} className={i < usageLeft ? "on" : ""} />
                 ))}
               </div>
 
               <div
-                className={`usage-footer ${
-                  usage.free_remaining === 0
-                    ? "usage-footer-warning"
-                    : ""
+                className={`ax-usage-foot ${
+                  usageLeft === 0 ? "warn" : ""
                 }`}
               >
                 <span>
-                  {usage.free_remaining === 0
+                  {usageLeft === 0
                     ? "Daily limit reached. Come back tomorrow."
-                    : `You have ${usage.free_remaining} free ${
-                        usage.free_remaining === 1
-                          ? "analysis"
-                          : "analyses"
+                    : `You have ${usageLeft} free ${
+                        usageLeft === 1 ? "analysis" : "analyses"
                       } remaining today.`}
                 </span>
 
-                <span className="usage-reset">
-                  Resets at midnight IST
-                </span>
+                <span className="ax-usage-reset">Resets at midnight IST</span>
               </div>
             </>
           ) : (
-            <div className="usage-unavailable">
+            <div className="ax-usage-fail">
               <p>Daily usage is temporarily unavailable.</p>
 
               <button
                 type="button"
                 onClick={loadUsage}
-                className="usage-retry-button"
+                className="ax-btn ax-btn-ghost ax-btn-sm"
               >
                 Retry
               </button>
             </div>
           )}
-        </motion.section>
+        </section>
 
-        {/* RESUME FORM */}
-        <motion.form
-          onSubmit={handleSubmit}
-          className="card"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-        >
-          <div className="form-group">
-            <label>Resume</label>
+        {/* ================= RESUME FORM ================= */}
+        <form onSubmit={handleSubmit} className="ax-card">
+          <div className="ax-field">
+            <div className="ax-label">Resume</div>
 
-            <motion.div
-              className={`dropzone ${
-                dragActive ? "active" : ""
-              } ${file ? "has-file" : ""}`}
+            <div
+              className={`ax-drop ${dragActive ? "active" : ""} ${
+                file ? "has-file" : ""
+              } ${loading ? "scanning" : ""}`}
+              role="button"
+              tabIndex={0}
+              aria-label="Upload your resume"
               onDragOver={(e) => {
                 e.preventDefault();
                 setDragActive(true);
               }}
               onDragLeave={() => setDragActive(false)}
               onDrop={handleDrop}
-              onClick={() =>
-                document.getElementById("fileInput").click()
-              }
-              whileHover={{ scale: 1.005 }}
-              whileTap={{ scale: 0.995 }}
-              animate={
-                dragActive
-                  ? { scale: 1.02 }
-                  : { scale: 1 }
-              }
+              onClick={openFilePicker}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openFilePicker();
+                }
+              }}
             >
+              <i className="ax-corner tl" aria-hidden="true" />
+              <i className="ax-corner tr" aria-hidden="true" />
+              <i className="ax-corner bl" aria-hidden="true" />
+              <i className="ax-corner br" aria-hidden="true" />
+
               <input
                 id="fileInput"
                 type="file"
@@ -855,82 +852,84 @@ function AtsCheckerPage() {
                 hidden
               />
 
-              <AnimatePresence mode="wait">
-                {file ? (
-                  <motion.p
-                    key="file"
-                    className="file-name"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                  >
-                    📄 {file.name}
-                  </motion.p>
-                ) : (
-                  <motion.p
-                    key="empty"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                  >
-                    Drag & drop your resume, or click to browse
-                    (PDF, DOCX or TXT, max 10 MB)
-                  </motion.p>
-                )}
-              </AnimatePresence>
-            </motion.div>
+              {file ? (
+                <div className="ax-drop-body">
+                  <span className="ax-drop-ico">
+                    <Icon name="doc" size={26} />
+                  </span>
+                  <strong>{file.name}</strong>
+                  <span className="ax-drop-sub">
+                    {loading
+                      ? "Scanning your resume..."
+                      : "Ready to analyze. Click to choose a different file."}
+                  </span>
+                </div>
+              ) : (
+                <div className="ax-drop-body">
+                  <span className="ax-drop-ico">
+                    <Icon name="upload" size={26} />
+                  </span>
+                  <strong>Drag &amp; drop your resume, or click to browse</strong>
+                  <span className="ax-drop-sub">
+                    PDF, DOCX or TXT, max 10 MB
+                  </span>
+                </div>
+              )}
+
+              <span className="ax-scanbar" aria-hidden="true" />
+            </div>
           </div>
 
-          <div className="form-group">
-            <label>Target role</label>
+          <div className="ax-field">
+            <label className="ax-label" htmlFor="targetRole">
+              Target role
+            </label>
 
             <input
+              id="targetRole"
               type="text"
-              className="text-input"
+              className="ax-input"
               placeholder="e.g. Frontend Developer, Data Analyst, Backend Engineer"
               value={targetRole}
               onChange={(e) => setTargetRole(e.target.value)}
             />
           </div>
 
-          <div className="button-row">
-            <motion.button
+          <div className="ax-btn-row">
+            <button
               type="submit"
+              className="ax-btn ax-btn-primary"
               disabled={loading}
-              whileHover={!loading ? { scale: 1.02 } : {}}
-              whileTap={!loading ? { scale: 0.98 } : {}}
             >
               {loading ? (
-                <span className="spinner"></span>
+                <span className="ax-spinner" />
               ) : (
                 "Analyze my resume"
               )}
-            </motion.button>
+            </button>
 
             {(file || targetRole !== DEFAULT_TARGET_ROLE || result) && (
-              <motion.button
+              <button
                 type="button"
-                className="secondary"
+                className="ax-btn ax-btn-ghost"
                 onClick={handleReset}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
               >
                 Reset
-              </motion.button>
+              </button>
             )}
           </div>
 
           <AnimatePresence>
             {loading && slowLoading && (
               <motion.p
-                className="slow-hint"
+                className="ax-slow"
+                role="status"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
-                Still working on it… The server may be waking up
-                after being idle, so the first request can take
-                up to a minute.
+                Still working on it… The server may be waking up after being
+                idle, so the first request can take up to a minute.
               </motion.p>
             )}
           </AnimatePresence>
@@ -938,370 +937,307 @@ function AtsCheckerPage() {
           <AnimatePresence>
             {error && (
               <motion.div
-                className="error-box"
+                className="ax-alert"
                 role="alert"
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
               >
-                <p className="error">{error}</p>
+                <p>{error}</p>
 
-                {sessionExpired && (
-                  <button
-                    type="button"
-                    className="retry-btn"
-                    onClick={handleVerifyAgain}
-                  >
-                    Verify email again
-                  </button>
-                )}
+                <div className="ax-alert-actions">
+                  {sessionExpired && (
+                    <button
+                      type="button"
+                      className="ax-btn ax-btn-ghost ax-btn-sm"
+                      onClick={handleVerifyAgain}
+                    >
+                      Verify email again
+                    </button>
+                  )}
 
-                {retryable && !loading && (
-                  <button
-                    type="button"
-                    className="retry-btn"
-                    onClick={runAnalysis}
-                  >
-                    Try again
-                  </button>
-                )}
+                  {retryable && !loading && (
+                    <button
+                      type="button"
+                      className="ax-btn ax-btn-ghost ax-btn-sm"
+                      onClick={runAnalysis}
+                    >
+                      Try again
+                    </button>
+                  )}
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
-        </motion.form>
+        </form>
 
-        {/* ANALYSIS RESULT */}
+        {/* ================= ANALYSIS RESULT ================= */}
         <AnimatePresence>
           {result && (
-            <motion.div
-              className="card result"
-              initial={{ opacity: 0, y: 30 }}
+            <motion.section
+              className="ax-report"
+              initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <motion.div
-                className="score-block"
-                initial="hidden"
-                animate="visible"
-                custom={0}
-                variants={fadeUp}
-              >
+              <div className="ax-report-head">
                 <GaugeScore value={result.ats_score} />
 
-                <p className="gx-role">
-                  ATS score for <b>{result.target_role}</b>
-                </p>
+                <div className="ax-summary">
+                  <p className="ax-role">
+                    ATS score for <b>{result.target_role}</b>
+                  </p>
 
-                <p className="verdict">
-                  {result.overall_verdict}
-                </p>
+                  <p className="ax-verdict">{result.overall_verdict}</p>
 
-                <div className="gx-stats">
-                  <div className="gx-stat">
-                    <b className="ok">
-                      {result.strengths?.length ?? 0}
-                    </b>
-                    <span>Strengths</span>
+                  <div className="ax-stats">
+                    <div>
+                      <b className="ok">{strengthCount}</b>
+                      <span>Strengths</span>
+                    </div>
+
+                    <div>
+                      <b className="bad">{weaknessCount}</b>
+                      <span>Weaknesses</span>
+                    </div>
+
+                    <div>
+                      <b className="warn">{missingCount}</b>
+                      <span>Missing skills</span>
+                    </div>
                   </div>
 
-                  <div className="gx-stat">
-                    <b className="bad">
-                      {result.weaknesses?.length ?? 0}
-                    </b>
-                    <span>Weaknesses</span>
+                  <div className="ax-actions">
+                    <button
+                      type="button"
+                      className="ax-btn ax-btn-ghost"
+                      onClick={handleDownloadReport}
+                      disabled={pdfLoading}
+                    >
+                      <Icon name="download" size={18} />
+                      {pdfLoading ? "Preparing PDF..." : "Download PDF report"}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="ax-btn ax-btn-primary"
+                      onClick={() => navigate("/resume-builder")}
+                    >
+                      <Icon name="edit" size={18} />
+                      Build ATS resume
+                    </button>
                   </div>
 
-                  <div className="gx-stat">
-                    <b className="warn">
-                      {result.missing_skills?.length ?? 0}
-                    </b>
-                    <span>Missing skills</span>
-                  </div>
+                  {pdfError && <p className="ax-err">{pdfError}</p>}
                 </div>
-                  <div className="pdf-download-row">
-                  <motion.button
-                    type="button"
-                    className="pdf-download-btn"
-                    onClick={handleDownloadReport}
-                    disabled={pdfLoading}
-                    whileHover={!pdfLoading ? { scale: 1.03 } : {}}
-                    whileTap={!pdfLoading ? { scale: 0.97 } : {}}
-                  >
-                    {pdfLoading ? "Preparing PDF..." : "⬇ Download PDF report"}
-                  </motion.button>
+              </div>
 
-                  <motion.button
-                    type="button"
-                    className="pdf-download-btn"
-                    onClick={() => navigate("/resume-builder")}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                  >
-                    ✨ Build ATS resume
-                  </motion.button>
-                </div>
-
-                {pdfError && <p className="error pdf-error">{pdfError}</p>}
-              </motion.div>
-
-              <div className="result-grid">
+              {/* ---------- categories + balance ---------- */}
+              <div className="ax-grid-2">
                 {result.category_scores &&
                   result.category_scores.length > 0 && (
-                    <motion.div
-                      className="grid-box category-section"
-                      initial="hidden"
-                      animate="visible"
-                      custom={1}
-                      variants={fadeUp}
-                    >
+                    <section className="ax-block">
                       <h3>Score by category</h3>
 
-                      {result.category_scores.map((cat, i) => (
-                        <div
-                          key={cat.category}
-                          className="accordion-item"
-                        >
-                          <div
-                            className="accordion-header"
-                            onClick={() =>
-                              setExpandedCategory(
-                                expandedCategory === i ? null : i
-                              )
-                            }
-                          >
-                            <span className="category-name">
-                              {cat.category}
-                            </span>
+                      <div className="ax-cats">
+                        {result.category_scores.map((cat, i) => {
+                          const tone =
+                            cat.score >= 70
+                              ? "high"
+                              : cat.score >= 40
+                              ? "mid"
+                              : "low";
+                          const open = expandedCategory === i;
 
-                            <div className="accordion-right">
-                              <span
-                                className={`mini-score ${
-                                  cat.score >= 70
-                                    ? "fill-high"
-                                    : cat.score >= 40
-                                    ? "fill-mid"
-                                    : "fill-low"
-                                }`}
+                          return (
+                            <div
+                              key={cat.category}
+                              className={`ax-cat ${open ? "open" : ""}`}
+                            >
+                              <button
+                                type="button"
+                                className="ax-cat-head"
+                                onClick={() =>
+                                  setExpandedCategory(open ? null : i)
+                                }
+                                aria-expanded={open}
                               >
-                                {cat.score}%
-                              </span>
+                                <span className="ax-cat-name">
+                                  {cat.category}
+                                </span>
 
-                              <span
-                                className={`accordion-arrow ${
-                                  expandedCategory === i ? "open" : ""
-                                }`}
-                              >
-                                ▾
-                              </span>
+                                <span className={`ax-cat-score ${tone}`}>
+                                  {cat.score}%
+                                </span>
+
+                                <Icon
+                                  name="chevron"
+                                  size={18}
+                                  className="ax-cat-chev"
+                                />
+
+                                <span className="ax-cat-bar">
+                                  <i
+                                    className={tone}
+                                    style={{
+                                      width: `${Math.min(
+                                        100,
+                                        Math.max(0, cat.score)
+                                      )}%`,
+                                    }}
+                                  />
+                                </span>
+                              </button>
+
+                              <AnimatePresence>
+                                {open && (
+                                  <motion.div
+                                    className="ax-cat-body"
+                                    initial={{ height: 0, opacity: 0 }}
+                                    animate={{ height: "auto", opacity: 1 }}
+                                    exit={{ height: 0, opacity: 0 }}
+                                    transition={{ duration: 0.25 }}
+                                  >
+                                    <p>{cat.reason}</p>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
                             </div>
-                          </div>
-
-                          <AnimatePresence>
-                            {expandedCategory === i && (
-                              <motion.div
-                                className="accordion-body"
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{
-                                  height: "auto",
-                                  opacity: 1,
-                                }}
-                                exit={{
-                                  height: 0,
-                                  opacity: 0,
-                                }}
-                                transition={{ duration: 0.25 }}
-                              >
-                                <p>{cat.reason}</p>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      ))}
-                    </motion.div>
+                          );
+                        })}
+                      </div>
+                    </section>
                   )}
 
                 {result.strengths && result.weaknesses && (
-                  <motion.div
-                    className="grid-box balance-section"
-                    initial="hidden"
-                    animate="visible"
-                    custom={2}
-                    variants={fadeUp}
-                  >
+                  <section className="ax-block">
                     <h3>Overall Balance</h3>
 
-                    <div className="balance-bar-bg">
-                      <motion.div
-                        className="balance-bar-fill"
+                    <div className="ax-balance-bar">
+                      <motion.i
                         initial={{ width: 0 }}
-                        animate={{
-                          width: `${
-                            result.strengths.length +
-                              result.weaknesses.length ===
-                            0
-                              ? 0
-                              : Math.round(
-                                  (result.strengths.length /
-                                    (result.strengths.length +
-                                      result.weaknesses.length)) *
-                                    100
-                                )
-                          }%`,
-                        }}
+                        animate={{ width: `${strengthPct}%` }}
                         transition={{
                           duration: 0.8,
-                          delay: 0.5,
+                          delay: 0.4,
                           ease: "easeOut",
                         }}
                       />
                     </div>
 
-                    <div className="balance-labels">
-                      <span className="balance-label-strength">
-                        {result.strengths.length} Strengths
-                      </span>
-
-                      <span className="balance-label-weakness">
-                        {result.weaknesses.length} Weaknesses
-                      </span>
+                    <div className="ax-balance-labels">
+                      <span className="ok">{strengthCount} Strengths</span>
+                      <span className="bad">{weaknessCount} Weaknesses</span>
                     </div>
-                  </motion.div>
+                  </section>
                 )}
               </div>
 
-              <div className="result-grid">
-                <motion.div
-                  className="grid-box ai-section"
-                  initial="hidden"
-                  animate="visible"
-                  custom={3}
-                  variants={fadeUp}
-                >
-                  <h3>
-                    <span className="dot success"></span>
-                    Strengths
-                  </h3>
+              {/* ---------- strengths / weaknesses ---------- */}
+              <div className="ax-grid-2 even">
+                <section className="ax-block">
+                  <h3>Strengths</h3>
 
-                  <ul className="ai-list">
+                  <ul className="ax-list good">
                     {result.strengths?.map((item, i) => (
-                      <li key={i} className="strength-item">
-                        {item}
+                      <li key={i}>
+                        <Icon name="tick" size={16} />
+                        <span>{item}</span>
                       </li>
                     ))}
                   </ul>
-                </motion.div>
+                </section>
 
-                <motion.div
-                  className="grid-box ai-section"
-                  initial="hidden"
-                  animate="visible"
-                  custom={4}
-                  variants={fadeUp}
-                >
-                  <h3>
-                    <span className="dot danger"></span>
-                    Weaknesses
-                  </h3>
+                <section className="ax-block">
+                  <h3>Weaknesses</h3>
 
-                  <ul className="ai-list">
+                  <ul className="ax-list bad">
                     {result.weaknesses?.map((item, i) => (
-                      <li key={i} className="weakness-item">
-                        {item}
+                      <li key={i}>
+                        <Icon name="close" size={16} />
+                        <span>{item}</span>
                       </li>
                     ))}
                   </ul>
-                </motion.div>
+                </section>
               </div>
 
-              <motion.div
-                className="ai-section"
-                initial="hidden"
-                animate="visible"
-                custom={5}
-                variants={fadeUp}
-              >
+              {/* ---------- missing skills ---------- */}
+              <section className="ax-block">
                 <h3>Missing skills</h3>
 
-                <div className="keyword-tags missing">
-                  {result.missing_skills?.map((kw) => (
-                    <span key={kw} className="tag">
-                      {kw}
-                    </span>
-                  ))}
-                </div>
-              </motion.div>
+                {missingCount > 0 ? (
+                  <div className="ax-chips">
+                    {result.missing_skills.map((kw) => (
+                      <span key={kw} className="ax-tag miss">
+                        {kw}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="ax-empty">No missing skills found.</p>
+                )}
+              </section>
 
-              <motion.div
-                className="ai-section"
-                initial="hidden"
-                animate="visible"
-                custom={6}
-                variants={fadeUp}
-              >
-                <h3>💡 Suggestions</h3>
+              {/* ---------- suggestions ---------- */}
+              <section className="ax-block">
+                <h3>Suggestions</h3>
 
-                <ul className="ai-list suggestions">
+                <ul className="ax-list tips">
                   {result.suggestions?.map((item, i) => (
-                    <li key={i} className="suggestion-item">
-                      {item}
+                    <li key={i}>
+                      <Icon name="spark" size={16} />
+                      <span>{item}</span>
                     </li>
                   ))}
                 </ul>
-              </motion.div>
-                            <motion.div
-                className="ai-section jd-section"
-                initial="hidden"
-                animate="visible"
-                custom={7}
-                variants={fadeUp}
-              >
-                <h3>🎯 Match with a job description</h3>
+              </section>
 
-                <p className="jd-hint">
-                  Paste a job description to see how well your resume
-                  matches it.
+              {/* ---------- job description match ---------- */}
+              <section className="ax-block ax-jd">
+                <h3>Match with a job description</h3>
+
+                <p className="ax-block-sub">
+                  Paste a job description to see how well your resume matches
+                  it.
                 </p>
 
                 <form onSubmit={handleJdMatch}>
                   <textarea
-                    className="jd-textarea"
+                    className="ax-textarea"
                     rows={7}
                     placeholder="Paste the full job description here..."
                     value={jdText}
                     onChange={(e) => setJdText(e.target.value)}
                     maxLength={MAX_JD_LENGTH}
+                    aria-label="Job description"
                   />
 
-                  <div className="jd-meta">
-                    <span>
-                      {jdText.length} / {MAX_JD_LENGTH}
-                    </span>
+                  <div className="ax-count">
+                    {jdText.length} / {MAX_JD_LENGTH}
                   </div>
 
-                  <div className="button-row">
-                    <motion.button
+                  <div className="ax-btn-row">
+                    <button
                       type="submit"
+                      className="ax-btn ax-btn-primary"
                       disabled={jdLoading || !jdText.trim()}
-                      whileHover={!jdLoading ? { scale: 1.02 } : {}}
-                      whileTap={!jdLoading ? { scale: 0.98 } : {}}
                     >
                       {jdLoading ? (
-                        <span className="spinner"></span>
+                        <span className="ax-spinner" />
                       ) : (
                         "Check JD match"
                       )}
-                    </motion.button>
+                    </button>
 
                     {(jdText || jdResult) && (
-                      <motion.button
+                      <button
                         type="button"
-                        className="secondary"
+                        className="ax-btn ax-btn-ghost"
                         onClick={resetJdMatch}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
                       >
                         Clear
-                      </motion.button>
+                      </button>
                     )}
                   </div>
                 </form>
@@ -1309,35 +1245,35 @@ function AtsCheckerPage() {
                 <AnimatePresence>
                   {jdError && (
                     <motion.div
-                      className="error-box"
+                      className="ax-alert"
                       role="alert"
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
                     >
-                      <p className="error">{jdError}</p>
+                      <p>{jdError}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>
 
                 {jdResult && jdMeta && (
                   <motion.div
-                    className="jd-result"
+                    className="ax-jd-result"
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4 }}
                   >
-                    <div className="jd-score-row">
+                    <div className="ax-jd-top">
                       <div
-                        className="jd-score-number"
+                        className="ax-jd-score"
                         style={{ color: jdMeta.color }}
                       >
                         {Math.round(jdResult.match_score)}%
                       </div>
 
-                      <div className="jd-score-info">
+                      <div>
                         <span
-                          className="jd-score-label"
+                          className="ax-jd-label"
                           style={{
                             color: jdMeta.color,
                             background: `${jdMeta.color}1f`,
@@ -1349,15 +1285,14 @@ function AtsCheckerPage() {
 
                         <p>
                           {jdResult.matched_keywords.length} of{" "}
-                          {jdResult.total_keywords} job keywords found in
-                          your resume
+                          {jdResult.total_keywords} job keywords found in your
+                          resume
                         </p>
                       </div>
                     </div>
 
-                    <div className="jd-bar-bg">
-                      <motion.div
-                        className="jd-bar-fill"
+                    <div className="ax-jd-bar">
+                      <motion.i
                         style={{ background: jdMeta.color }}
                         initial={{ width: 0 }}
                         animate={{ width: `${jdResult.match_score}%` }}
@@ -1365,175 +1300,143 @@ function AtsCheckerPage() {
                       />
                     </div>
 
-                    <h4 className="jd-sub">
-                      ✅ Matched keywords ({jdResult.matched_keywords.length})
+                    <h4>
+                      <Icon name="tick" size={16} />
+                      Matched keywords ({jdResult.matched_keywords.length})
                     </h4>
 
                     {jdResult.matched_keywords.length > 0 ? (
-                      <div className="keyword-tags matched">
+                      <div className="ax-chips">
                         {jdResult.matched_keywords.map((kw) => (
-                          <span key={kw} className="tag">
+                          <span key={kw} className="ax-tag hit">
                             {kw}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <p className="empty-note">
-                        No keywords matched yet.
-                      </p>
+                      <p className="ax-empty">No keywords matched yet.</p>
                     )}
 
-                    <h4 className="jd-sub">
-                      ❌ Missing keywords ({jdResult.missing_keywords.length})
+                    <h4>
+                      <Icon name="close" size={16} />
+                      Missing keywords ({jdResult.missing_keywords.length})
                     </h4>
 
                     {jdResult.missing_keywords.length > 0 ? (
-                      <div className="keyword-tags missing">
+                      <div className="ax-chips">
                         {jdResult.missing_keywords.map((kw) => (
-                          <span key={kw} className="tag">
+                          <span key={kw} className="ax-tag miss">
                             {kw}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <p className="empty-note">
-                        Great! Your resume covers every keyword from this
-                        job description.
+                      <p className="ax-empty">
+                        Great! Your resume covers every keyword from this job
+                        description.
                       </p>
                     )}
 
-                    <p className="jd-tip">
+                    <p className="ax-tip">
                       Tip: add a missing keyword only if you genuinely have
-                      that skill. Put it in your skills section or in a
-                      project or experience bullet.
+                      that skill. Put it in your skills section or in a project
+                      or experience bullet.
                     </p>
                   </motion.div>
                 )}
-              </motion.div>
-            </motion.div>
+              </section>
+            </motion.section>
           )}
         </AnimatePresence>
       </div>
 
-      {/* AI CHAT BUTTON AND PANEL */}
+      {/* ================= AI CHAT BUTTON AND PANEL ================= */}
       {result && (
         <>
           <motion.button
-            className="chat-fab"
+            type="button"
+            className="ax-fab"
             onClick={() => setChatOpen(!chatOpen)}
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.95 }}
+            aria-label={chatOpen ? "Close chat" : "Ask AI about your resume"}
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{
-              delay: 0.3,
-              type: "spring",
-              stiffness: 300,
-            }}
+            transition={{ delay: 0.3, type: "spring", stiffness: 300 }}
           >
-            {chatOpen ? "✕" : "💬"}
+            <Icon name={chatOpen ? "close" : "chat"} size={24} />
           </motion.button>
 
           <AnimatePresence>
             {chatOpen && (
               <motion.div
-                className="chat-panel"
-                initial={{
-                  opacity: 0,
-                  y: 30,
-                  scale: 0.95,
-                }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                }}
-                exit={{
-                  opacity: 0,
-                  y: 30,
-                  scale: 0.95,
-                }}
+                className="ax-chat"
+                initial={{ opacity: 0, y: 30, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 30, scale: 0.95 }}
                 transition={{ duration: 0.25 }}
               >
-                <div className="chat-panel-header">
-                  <span>💬 Ask AI about your resume</span>
+                <div className="ax-chat-head">
+                  <span>Ask AI about your resume</span>
 
                   <button
-                    className="chat-close"
+                    type="button"
+                    className="ax-chat-close"
                     onClick={() => setChatOpen(false)}
+                    aria-label="Close chat"
                   >
-                    ✕
+                    <Icon name="close" size={18} />
                   </button>
                 </div>
 
-                <div className="chat-box">
+                <div className="ax-chat-box">
                   {chatMessages.length === 0 && (
-                    <p className="chat-placeholder">
-                      Ask a follow-up question — e.g.
-                      "How do I fix the formatting issue?"
-                      or "What project should I add?"
+                    <p className="ax-chat-hint">
+                      Ask a follow-up question — e.g. "How do I fix the
+                      formatting issue?" or "What project should I add?"
                     </p>
                   )}
 
-                  <div className="chat-messages">
+                  <div className="ax-chat-msgs">
                     {chatMessages.map((msg, i) => (
-                      <motion.div
+                      <div
                         key={i}
-                        className={`chat-bubble ${
-                          msg.role === "user"
-                            ? "chat-user"
-                            : "chat-ai"
+                        className={`ax-bubble ${
+                          msg.role === "user" ? "user" : "ai"
                         }`}
-                        initial={{
-                          opacity: 0,
-                          y: 10,
-                        }}
-                        animate={{
-                          opacity: 1,
-                          y: 0,
-                        }}
-                        transition={{ duration: 0.3 }}
                       >
                         {msg.content}
-                      </motion.div>
+                      </div>
                     ))}
 
                     {chatLoading && (
-                      <motion.div
-                        className="chat-bubble chat-ai chat-typing"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                      >
-                        <span className="typing-dot"></span>
-                        <span className="typing-dot"></span>
-                        <span className="typing-dot"></span>
-                      </motion.div>
+                      <div className="ax-bubble ai typing">
+                        <span />
+                        <span />
+                        <span />
+                      </div>
                     )}
 
-                    <div ref={chatEndRef}></div>
+                    <div ref={chatEndRef} />
                   </div>
                 </div>
 
-                <form
-                  className="chat-input-row"
-                  onSubmit={handleChatSend}
-                >
+                <form className="ax-chat-form" onSubmit={handleChatSend}>
                   <input
                     type="text"
-                    className="text-input"
+                    className="ax-input"
                     placeholder="Type your question..."
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
+                    aria-label="Your question"
                   />
 
-                  <motion.button
+                  <button
                     type="submit"
+                    className="ax-send"
                     disabled={chatLoading || !chatInput.trim()}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
+                    aria-label="Send"
                   >
-                    Send
-                  </motion.button>
+                    <Icon name="send" size={18} />
+                  </button>
                 </form>
               </motion.div>
             )}

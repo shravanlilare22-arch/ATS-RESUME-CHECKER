@@ -16,7 +16,8 @@ An AI-powered resume analyzer that shows how well your resume fits a target role
 ## Project Will Be Updated Screenshots
 ![Dashboard](<Screenshot 2026-12-12 114935.png>)
 ![login page](<Screenshot 2026-12-12 120253.png>)
-![Analysis](<>)
+![Analysis](<Screenshot 2026-12-13 112139.png>)
+![Analysis Score](<Screenshot 2026-12-13 111912.png>)
 ## Why this project
 
 Many companies use Applicant Tracking Systems (ATS) to filter applications before a recruiter reads them. Most candidates never find out why their resume was filtered out. This project gives a quick, role-specific review so you can fix problems before you apply, instead of guessing.

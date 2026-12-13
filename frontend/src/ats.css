@@ -1,0 +1,1371 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+
+/* =========================================================
+   ATS CHECKER PAGE  ("Scanner" theme, landing + profile ke saath match)
+   Sab kuch .ax ke andar hai, isliye App.css se nahi takrayega.
+   ========================================================= */
+
+body:has(.ax) {
+  background: #070d1a;
+}
+
+.ax {
+  --ax-bg: #070d1a;
+  --ax-panel: #0e1a31;
+  --ax-line: rgba(150, 180, 255, 0.14);
+  --ax-line-strong: rgba(150, 180, 255, 0.26);
+  --ax-text: #e8eef9;
+  --ax-text-2: #9fb0cf;
+  --ax-text-3: #8190ad;
+  --ax-scan: #35d6e4;
+  --ax-scan-dim: rgba(53, 214, 228, 0.14);
+  --ax-match: #4ade80;
+  --ax-miss: #ff7a6b;
+  --ax-amber: #f59e0b;
+  --ax-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --ax-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --ax-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  width: 100%;
+  min-height: 100vh;
+  background: radial-gradient(ellipse 70% 38% at 50% 0%, rgba(53, 214, 228, 0.09), transparent),
+    var(--ax-bg);
+  color: var(--ax-text);
+  font-family: var(--ax-body);
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  text-align: left;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ax,
+.ax *,
+.ax *::before,
+.ax *::after {
+  box-sizing: border-box;
+}
+
+.ax h1,
+.ax h2,
+.ax h3,
+.ax h4,
+.ax p,
+.ax ul {
+  margin: 0;
+  padding: 0;
+}
+
+.ax ul {
+  list-style: none;
+}
+
+.ax h1,
+.ax h2,
+.ax h3 {
+  font-family: var(--ax-display);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ax-text);
+}
+
+/* Sirf apne buttons ka reset */
+.ax :where(button[class*="ax-"]) {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  font-family: var(--ax-body);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ax :where(button[class*="ax-"]):focus-visible,
+.ax .ax-drop:focus-visible {
+  outline: 2px solid var(--ax-scan);
+  outline-offset: 3px;
+}
+
+/* ---------- top bar ---------- */
+.ax .ax-topbar {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ax .ax-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--ax-line-strong);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ax-text);
+  font-size: 14px;
+  font-weight: 600;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.ax .ax-back svg {
+  transition: transform 0.2s ease;
+}
+
+.ax .ax-back:hover {
+  border-color: var(--ax-scan);
+  background: var(--ax-scan-dim);
+}
+
+.ax .ax-back:hover svg {
+  transform: translateX(-3px);
+}
+
+/* profile chip + dropdown */
+.ax .ax-profile {
+  position: relative;
+}
+
+.ax .ax-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 4px 12px 4px 5px;
+  border: 1px solid var(--ax-line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ax-text);
+  font-size: 14px;
+  font-weight: 500;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.ax .ax-chip:hover,
+.ax .ax-chip.open {
+  border-color: var(--ax-scan);
+  background: var(--ax-scan-dim);
+}
+
+.ax .ax-chip-name {
+  max-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ax .ax-chev {
+  transition: transform 0.2s ease;
+}
+
+.ax .ax-chip.open .ax-chev {
+  transform: rotate(180deg);
+}
+
+.ax .ax-avatar {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ax-scan);
+  color: #04222a;
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.ax .ax-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ax .ax-avatar.big {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+}
+
+.ax .ax-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 270px;
+  padding: 8px;
+  border: 1px solid var(--ax-line-strong);
+  border-radius: 14px;
+  background: #0b1527;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  z-index: 200;
+}
+
+.ax .ax-user-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+}
+
+.ax .ax-user-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ax .ax-user-info strong {
+  font-size: 14.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ax .ax-user-info small {
+  color: var(--ax-text-3);
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ax .ax-sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--ax-line);
+}
+
+.ax .ax-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  color: var(--ax-text-2);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.ax .ax-menu-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ax-text);
+}
+
+.ax .ax-menu-item.danger:hover {
+  color: var(--ax-miss);
+}
+
+/* ---------- layout ---------- */
+.ax .ax-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 8px 24px 140px;
+}
+
+.ax .ax-head {
+  padding: 16px 0 36px;
+}
+
+.ax .ax-head h1 {
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  letter-spacing: -0.03em;
+}
+
+.ax .ax-head p {
+  margin-top: 10px;
+  color: var(--ax-text-2);
+  font-size: 1.0625rem;
+}
+
+/* ---------- buttons ---------- */
+.ax .ax-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.ax .ax-btn-sm {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+/* App.css ke global button[type="submit"] rules ko beat karne ke liye specificity zyada */
+.ax .ax-btn-primary {
+  background: var(--ax-scan);
+  color: #04222a;
+}
+
+.ax .ax-btn-primary:hover:not(:disabled) {
+  background: #5ce2ee;
+  filter: none;
+  transform: translateY(-1px);
+}
+
+.ax .ax-btn-primary:disabled {
+  background: rgba(53, 214, 228, 0.3);
+  color: #cfeff3;
+  cursor: not-allowed;
+}
+
+.ax .ax-btn-ghost {
+  border: 1px solid var(--ax-line-strong);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ax-text);
+}
+
+.ax .ax-btn-ghost:hover:not(:disabled) {
+  border-color: var(--ax-scan);
+  background: var(--ax-scan-dim);
+}
+
+.ax .ax-btn-ghost:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ax .ax-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ax .ax-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(4, 34, 42, 0.25);
+  border-top-color: #04222a;
+  border-radius: 50%;
+  animation: axSpin 0.7s linear infinite;
+}
+
+@keyframes axSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- daily usage ---------- */
+.ax .ax-usage {
+  margin-bottom: 20px;
+  padding: 22px 24px;
+  border: 1px solid var(--ax-line-strong);
+  border-radius: 18px;
+  background: var(--ax-panel);
+}
+
+.ax .ax-usage-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ax .ax-usage-ico {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--ax-scan-dim);
+  color: var(--ax-scan);
+}
+
+.ax .ax-usage-top h3 {
+  font-size: 1.05rem;
+}
+
+.ax .ax-usage-top p {
+  color: var(--ax-text-3);
+  font-size: 13.5px;
+}
+
+.ax .ax-plan {
+  margin-left: auto;
+  padding: 3px 10px;
+  border: 1px solid var(--ax-line-strong);
+  border-radius: 999px;
+  color: var(--ax-text-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.ax .ax-usage-note {
+  margin-top: 16px;
+  color: var(--ax-text-3);
+  font-size: 14px;
+}
+
+.ax .ax-usage-count {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  color: var(--ax-text-2);
+}
+
+.ax .ax-usage-count b {
+  font-family: var(--ax-display);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ax-text);
+}
+
+.ax .ax-usage-used {
+  color: var(--ax-text-3);
+  font-size: 14px;
+}
+
+.ax .ax-segs {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.ax .ax-segs i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.ax .ax-segs i.on {
+  background: var(--ax-scan);
+  box-shadow: 0 0 10px rgba(53, 214, 228, 0.35);
+}
+
+.ax .ax-usage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 14px;
+  color: var(--ax-text-2);
+  font-size: 14px;
+}
+
+.ax .ax-usage-foot.warn {
+  color: #ff9b8f;
+}
+
+.ax .ax-usage-reset {
+  color: var(--ax-text-3);
+}
+
+.ax .ax-usage-fail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  color: var(--ax-text-2);
+  font-size: 14px;
+}
+
+/* ---------- form card ---------- */
+.ax .ax-card {
+  padding: 28px;
+  border: 1px solid var(--ax-line-strong);
+  border-radius: 20px;
+  background: var(--ax-panel);
+}
+
+.ax .ax-field {
+  margin-bottom: 24px;
+}
+
+.ax .ax-label {
+  display: block;
+  margin: 0 0 10px;
+  color: var(--ax-text-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ax .ax-input,
+.ax .ax-textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--ax-line-strong);
+  border-radius: 12px;
+  background: #0a1426;
+  color: var(--ax-text);
+  font-family: var(--ax-body);
+  font-size: 15px;
+  line-height: 1.5;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ax .ax-input::placeholder,
+.ax .ax-textarea::placeholder {
+  color: var(--ax-text-3);
+}
+
+.ax .ax-input:focus,
+.ax .ax-textarea:focus {
+  outline: none;
+  border-color: var(--ax-scan);
+  box-shadow: 0 0 0 3px rgba(53, 214, 228, 0.18);
+}
+
+.ax .ax-textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+/* scan-bed dropzone */
+.ax .ax-drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 190px;
+  padding: 32px 24px;
+  border: 1.5px dashed var(--ax-line-strong);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ax .ax-drop:hover {
+  border-color: rgba(53, 214, 228, 0.55);
+  background: rgba(53, 214, 228, 0.04);
+}
+
+.ax .ax-drop.active {
+  border-color: var(--ax-scan);
+  background: var(--ax-scan-dim);
+  box-shadow: 0 0 0 4px rgba(53, 214, 228, 0.12);
+}
+
+.ax .ax-drop.has-file {
+  border-style: solid;
+  border-color: rgba(74, 222, 128, 0.45);
+}
+
+.ax .ax-drop.scanning {
+  border-style: solid;
+  border-color: var(--ax-scan);
+}
+
+.ax .ax-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--ax-scan);
+  pointer-events: none;
+}
+
+.ax .ax-corner.tl {
+  top: 10px;
+  left: 10px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-top-left-radius: 6px;
+}
+
+.ax .ax-corner.tr {
+  top: 10px;
+  right: 10px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+  border-top-right-radius: 6px;
+}
+
+.ax .ax-corner.bl {
+  bottom: 10px;
+  left: 10px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  border-bottom-left-radius: 6px;
+}
+
+.ax .ax-corner.br {
+  right: 10px;
+  bottom: 10px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+  border-bottom-right-radius: 6px;
+}
+
+.ax .ax-drop-body {
+  position: relative;
+  max-width: 100%;
+}
+
+.ax .ax-drop-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: var(--ax-scan-dim);
+  color: var(--ax-scan);
+}
+
+.ax .ax-drop-body strong {
+  display: block;
+  color: var(--ax-text);
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ax .ax-drop-sub {
+  display: block;
+  margin-top: 6px;
+  color: var(--ax-text-3);
+  font-size: 13.5px;
+}
+
+.ax .ax-scanbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--ax-scan);
+  box-shadow: 0 0 14px 2px rgba(53, 214, 228, 0.8),
+    0 -30px 50px rgba(53, 214, 228, 0.25);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ax .ax-drop.scanning .ax-scanbar {
+  opacity: 1;
+  animation: axScan 1.8s ease-in-out infinite;
+}
+
+@keyframes axScan {
+  0% {
+    top: 0;
+  }
+  50% {
+    top: calc(100% - 2px);
+  }
+  100% {
+    top: 0;
+  }
+}
+
+.ax .ax-slow {
+  margin-top: 16px;
+  color: var(--ax-text-3);
+  font-size: 14px;
+}
+
+.ax .ax-alert {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 122, 107, 0.4);
+  border-radius: 12px;
+  background: rgba(255, 122, 107, 0.1);
+  color: #ff9b8f;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+.ax .ax-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ax .ax-alert-actions:not(:empty) {
+  margin-top: 12px;
+}
+
+.ax .ax-err {
+  margin-top: 12px;
+  color: #ff9b8f;
+  font-size: 14px;
+}
+
+/* ---------- report ---------- */
+.ax .ax-report {
+  margin-top: 36px;
+}
+
+.ax .ax-report-head {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  padding: 32px;
+  border: 1px solid var(--ax-line-strong);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(53, 214, 228, 0.07), transparent 55%),
+    var(--ax-panel);
+}
+
+.ax .ax-gauge {
+  text-align: center;
+}
+
+.ax .ax-gauge-box {
+  position: relative;
+  width: 100%;
+  max-width: 270px;
+  margin: 0 auto;
+}
+
+.ax .ax-gauge-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ax .ax-gauge-end {
+  fill: var(--ax-text-3);
+  font-family: var(--ax-mono);
+  font-size: 9px;
+}
+
+.ax .ax-gauge-value {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14%;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+}
+
+.ax .ax-gauge-number {
+  font-family: var(--ax-display);
+  font-size: 3.4rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.ax .ax-gauge-outof {
+  color: var(--ax-text-3);
+  font-size: 14px;
+}
+
+.ax .ax-gauge-badge {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 14px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ax .ax-role {
+  color: var(--ax-text-3);
+  font-size: 14px;
+}
+
+.ax .ax-role b {
+  color: var(--ax-text);
+  font-weight: 600;
+}
+
+.ax .ax-verdict {
+  margin-top: 8px;
+  color: var(--ax-text-2);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.ax .ax-stats {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 24px 0;
+}
+
+.ax .ax-stats > div {
+  display: flex;
+  flex-direction: column;
+  padding: 0 28px;
+  border-left: 1px solid var(--ax-line-strong);
+}
+
+.ax .ax-stats > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.ax .ax-stats b {
+  font-family: var(--ax-display);
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ax .ax-stats span {
+  margin-top: 6px;
+  color: var(--ax-text-3);
+  font-size: 13.5px;
+}
+
+.ax .ok {
+  color: var(--ax-match);
+}
+
+.ax .bad {
+  color: var(--ax-miss);
+}
+
+.ax .warn {
+  color: var(--ax-amber);
+}
+
+.ax .ax-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- document blocks ---------- */
+.ax .ax-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 0 48px;
+}
+
+.ax .ax-grid-2.even {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ax .ax-block {
+  padding: 36px 0;
+  border-bottom: 1px solid var(--ax-line);
+}
+
+.ax .ax-block h3 {
+  margin-bottom: 18px;
+  font-size: 1.3rem;
+}
+
+.ax .ax-block-sub {
+  margin: -6px 0 18px;
+  color: var(--ax-text-2);
+}
+
+/* accordion */
+.ax .ax-cat {
+  border-bottom: 1px solid var(--ax-line);
+}
+
+.ax .ax-cat:first-child {
+  border-top: 1px solid var(--ax-line);
+}
+
+.ax .ax-cat-head {
+  display: grid;
+  grid-template-columns: 1fr auto 20px;
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 14px 0 12px;
+  color: var(--ax-text);
+}
+
+.ax .ax-cat-name {
+  font-size: 15.5px;
+  font-weight: 500;
+}
+
+.ax .ax-cat-score {
+  font-family: var(--ax-mono);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ax .ax-cat-score.high {
+  color: var(--ax-match);
+}
+
+.ax .ax-cat-score.mid {
+  color: var(--ax-amber);
+}
+
+.ax .ax-cat-score.low {
+  color: var(--ax-miss);
+}
+
+.ax .ax-cat-chev {
+  color: var(--ax-text-3);
+  transition: transform 0.2s ease;
+}
+
+.ax .ax-cat.open .ax-cat-chev {
+  transform: rotate(180deg);
+}
+
+.ax .ax-cat-bar {
+  grid-column: 1 / -1;
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.ax .ax-cat-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.ax .ax-cat-bar i.high {
+  background: var(--ax-match);
+}
+
+.ax .ax-cat-bar i.mid {
+  background: var(--ax-amber);
+}
+
+.ax .ax-cat-bar i.low {
+  background: var(--ax-miss);
+}
+
+.ax .ax-cat-body {
+  overflow: hidden;
+}
+
+.ax .ax-cat-body p {
+  padding: 0 0 16px;
+  color: var(--ax-text-2);
+  font-size: 15px;
+}
+
+/* balance */
+.ax .ax-balance-bar {
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 122, 107, 0.4);
+  overflow: hidden;
+}
+
+.ax .ax-balance-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ax-match);
+}
+
+.ax .ax-balance-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* lists */
+.ax .ax-list li {
+  display: flex;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--ax-line);
+  color: var(--ax-text-2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.ax .ax-list li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.ax .ax-list svg {
+  flex: 0 0 auto;
+  margin-top: 4px;
+}
+
+.ax .ax-list.good svg {
+  color: var(--ax-match);
+}
+
+.ax .ax-list.bad svg {
+  color: var(--ax-miss);
+}
+
+.ax .ax-list.tips svg {
+  color: var(--ax-scan);
+}
+
+/* chips */
+.ax .ax-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ax .ax-tag {
+  padding: 5px 12px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-family: var(--ax-mono);
+  font-size: 13px;
+}
+
+.ax .ax-tag.miss {
+  border-color: rgba(255, 122, 107, 0.45);
+  background: rgba(255, 122, 107, 0.1);
+  color: var(--ax-miss);
+}
+
+.ax .ax-tag.hit {
+  border-color: rgba(74, 222, 128, 0.4);
+  background: rgba(74, 222, 128, 0.1);
+  color: var(--ax-match);
+}
+
+.ax .ax-empty {
+  color: var(--ax-text-3);
+  font-size: 14.5px;
+}
+
+/* JD match */
+.ax .ax-jd {
+  border-bottom: 0;
+}
+
+.ax .ax-count {
+  margin: 6px 0 14px;
+  color: var(--ax-text-3);
+  font-size: 12.5px;
+  text-align: right;
+}
+
+.ax .ax-jd-result {
+  margin-top: 28px;
+}
+
+.ax .ax-jd-top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 14px;
+}
+
+.ax .ax-jd-score {
+  font-family: var(--ax-display);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.ax .ax-jd-label {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 12px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ax .ax-jd-top p {
+  color: var(--ax-text-2);
+  font-size: 14.5px;
+}
+
+.ax .ax-jd-bar {
+  height: 10px;
+  margin-bottom: 26px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.ax .ax-jd-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+}
+
+.ax .ax-jd-result h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ax-text);
+}
+
+.ax .ax-tip {
+  margin-top: 24px;
+  color: var(--ax-text-3);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* ---------- AI chat ---------- */
+.ax .ax-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 600;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--ax-scan);
+  color: #04222a;
+  box-shadow: 0 10px 30px rgba(53, 214, 228, 0.35);
+  transition: background 0.2s ease;
+}
+
+.ax .ax-fab:hover {
+  background: #5ce2ee;
+}
+
+.ax .ax-chat {
+  position: fixed;
+  right: 24px;
+  bottom: 96px;
+  z-index: 600;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(560px, 70vh);
+  border: 1px solid var(--ax-line-strong);
+  border-radius: 18px;
+  background: #0b1527;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.ax .ax-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ax-line);
+  font-family: var(--ax-display);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.ax .ax-chat-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--ax-text-2);
+}
+
+.ax .ax-chat-close:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ax-text);
+}
+
+.ax .ax-chat-box {
+  flex: 1;
+  min-height: 160px;
+  padding: 14px 16px;
+  overflow-y: auto;
+}
+
+.ax .ax-chat-hint {
+  color: var(--ax-text-3);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.ax .ax-chat-msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ax .ax-bubble {
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ax .ax-bubble.user {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: var(--ax-scan);
+  color: #04222a;
+  font-weight: 500;
+}
+
+.ax .ax-bubble.ai {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ax-text-2);
+}
+
+.ax .ax-bubble.typing {
+  display: flex;
+  gap: 5px;
+  padding: 14px 16px;
+}
+
+.ax .ax-bubble.typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ax-text-3);
+  animation: axDot 1.1s ease-in-out infinite;
+}
+
+.ax .ax-bubble.typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.ax .ax-bubble.typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes axDot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.ax .ax-chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--ax-line);
+}
+
+.ax .ax-chat-form .ax-input {
+  padding: 11px 14px;
+}
+
+.ax .ax-send {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  border-radius: 12px;
+  background: var(--ax-scan);
+  color: #04222a;
+  transition: background 0.2s ease;
+}
+
+.ax .ax-send:hover:not(:disabled) {
+  background: #5ce2ee;
+  filter: none;
+}
+
+.ax .ax-send:disabled {
+  background: rgba(53, 214, 228, 0.25);
+  color: #cfeff3;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 860px) {
+  .ax .ax-report-head {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 26px 22px;
+  }
+
+  .ax .ax-grid-2,
+  .ax .ax-grid-2.even {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .ax .ax-topbar,
+  .ax .ax-wrap {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .ax .ax-card {
+    padding: 20px 18px;
+  }
+
+  .ax .ax-usage {
+    padding: 18px;
+  }
+
+  .ax .ax-plan {
+    display: none;
+  }
+
+  .ax .ax-stats > div {
+    padding: 0 18px;
+  }
+
+  .ax .ax-btn-row .ax-btn,
+  .ax .ax-actions .ax-btn {
+    flex: 1 1 100%;
+  }
+
+  .ax .ax-fab {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .ax .ax-chat {
+    right: 16px;
+    bottom: 84px;
+  }
+
+  .ax .ax-jd-score {
+    font-size: 2.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ax *,
+  .ax *::before,
+  .ax *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .ax .ax-drop.scanning .ax-scanbar {
+    animation: none;
+    top: 50%;
+  }
+}
