@@ -118,6 +118,16 @@ export const matchJobDescription = async (resumeText, jobDescription) => {
 
   return response.data;
 };
+// ANALYSIS HISTORY
+export const getHistory = async (limit = 50) => {
+  const response = await api.get("/history", { params: { limit } });
+  return response.data;
+};
+
+export const deleteHistoryItem = async (analysisId) => {
+  const response = await api.delete(`/history/${analysisId}`);
+  return response.data;
+};
 
 // LOGOUT: call only when the user explicitly logs out.
 export const logout = () => {

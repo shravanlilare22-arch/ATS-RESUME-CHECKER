@@ -4,6 +4,7 @@ import LandingPage from "./pages/LandingPage";
 import AtsCheckerPage from "./pages/AtsCheckerPage";
 import ProfilePage from "./pages/ProfilePage";
 import ResumeBuilderPage from "./pages/ResumeBuilderPage";
+import HistoryPage from "./pages/HistoryPage";
 
 import "./App.css";
 
@@ -33,6 +34,11 @@ function App() {
         <Route
           path="/resume-builder"
           element={<ResumeBuilderPage />}
+        />
+                {/* Analysis History */}
+        <Route
+          path="/history"
+          element={<HistoryPage />}
         />
 
       </Routes>

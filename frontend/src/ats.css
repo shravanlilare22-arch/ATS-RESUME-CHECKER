@@ -1369,3 +1369,8 @@ body:has(.ax) {
     top: 50%;
   }
 }
+.ax .ax-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

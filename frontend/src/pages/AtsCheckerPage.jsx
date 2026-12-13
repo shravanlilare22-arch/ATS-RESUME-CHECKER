@@ -726,7 +726,17 @@ function AtsCheckerPage() {
           Back
         </button>
 
-        <ProfileMenu />
+                <div className="ax-topbar-right">
+          <button
+            type="button"
+            className="ax-back"
+            onClick={() => navigate("/history")}
+          >
+            History
+          </button>
+
+          <ProfileMenu />
+        </div>
       </header>
 
       <div className="ax-wrap">

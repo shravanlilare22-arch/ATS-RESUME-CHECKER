@@ -274,6 +274,7 @@ async def analyze_resume(
             response["analysis_id"] = save_analysis(
                 original_filename,
                 response,
+                email,
             )
 
         except Exception as exc:

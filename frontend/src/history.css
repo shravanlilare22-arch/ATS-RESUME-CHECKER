@@ -1,0 +1,542 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+
+/* =========================================================
+   HISTORY PAGE  ("Scanner" theme)
+   Sab kuch .hx ke andar hai, isliye App.css se nahi takrayega.
+   ========================================================= */
+
+body:has(.hx) {
+  background: #070d1a;
+}
+
+.hx {
+  --hx-bg: #070d1a;
+  --hx-panel: #0e1a31;
+  --hx-line: rgba(150, 180, 255, 0.14);
+  --hx-line-strong: rgba(150, 180, 255, 0.26);
+  --hx-text: #e8eef9;
+  --hx-text-2: #9fb0cf;
+  --hx-text-3: #8190ad;
+  --hx-scan: #35d6e4;
+  --hx-scan-dim: rgba(53, 214, 228, 0.14);
+  --hx-match: #4ade80;
+  --hx-miss: #ff7a6b;
+  --hx-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --hx-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --hx-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  width: 100%;
+  min-height: 100vh;
+  background: radial-gradient(ellipse 70% 38% at 50% 0%, rgba(53, 214, 228, 0.09), transparent),
+    var(--hx-bg);
+  color: var(--hx-text);
+  font-family: var(--hx-body);
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  text-align: left;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hx,
+.hx *,
+.hx *::before,
+.hx *::after {
+  box-sizing: border-box;
+}
+
+.hx h1,
+.hx h2,
+.hx p,
+.hx ul {
+  margin: 0;
+  padding: 0;
+}
+
+.hx ul {
+  list-style: none;
+}
+
+.hx h1,
+.hx h2 {
+  font-family: var(--hx-display);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--hx-text);
+}
+
+/* Sirf apne buttons ka reset */
+.hx :where(button[class*="hx-"]) {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  font-family: var(--hx-body);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hx :where(button[class*="hx-"]):focus-visible {
+  outline: 2px solid var(--hx-scan);
+  outline-offset: 3px;
+}
+
+/* ---------- layout ---------- */
+.hx .hx-topbar {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hx .hx-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 8px 24px 96px;
+}
+
+.hx .hx-head {
+  padding: 16px 0 32px;
+}
+
+.hx .hx-head h1 {
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  letter-spacing: -0.03em;
+}
+
+.hx .hx-head p {
+  margin-top: 10px;
+  color: var(--hx-text-2);
+  font-size: 1.0625rem;
+}
+
+.hx .hx-note {
+  margin-top: 14px;
+  color: var(--hx-text-3);
+  font-size: 14.5px;
+}
+
+/* ---------- buttons ---------- */
+.hx .hx-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--hx-line-strong);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--hx-text);
+  font-size: 14px;
+  font-weight: 600;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.hx .hx-back svg {
+  transition: transform 0.2s ease;
+}
+
+.hx .hx-back:hover {
+  border-color: var(--hx-scan);
+  background: var(--hx-scan-dim);
+}
+
+.hx .hx-back:hover svg {
+  transform: translateX(-3px);
+}
+
+.hx .hx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.hx .hx-btn-sm {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.hx .hx-btn-primary {
+  background: var(--hx-scan);
+  color: #04222a;
+}
+
+.hx .hx-btn-primary:hover {
+  background: #5ce2ee;
+  transform: translateY(-1px);
+}
+
+.hx .hx-btn-ghost {
+  border: 1px solid var(--hx-line-strong);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--hx-text);
+}
+
+.hx .hx-btn-ghost:hover:not(:disabled) {
+  border-color: var(--hx-scan);
+  background: var(--hx-scan-dim);
+}
+
+.hx .hx-btn-danger {
+  border: 1px solid rgba(255, 122, 107, 0.5);
+  background: rgba(255, 122, 107, 0.12);
+  color: #ff9b8f;
+}
+
+.hx .hx-btn-danger:hover:not(:disabled) {
+  background: rgba(255, 122, 107, 0.22);
+}
+
+.hx .hx-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hx .hx-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--hx-text-3);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.hx .hx-icon-btn:hover {
+  background: rgba(255, 122, 107, 0.12);
+  color: var(--hx-miss);
+}
+
+/* ---------- alert + empty ---------- */
+.hx .hx-alert {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 122, 107, 0.4);
+  border-radius: 12px;
+  background: rgba(255, 122, 107, 0.1);
+  color: #ff9b8f;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.hx .hx-alert-actions {
+  margin-top: 12px;
+}
+
+.hx .hx-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 44px 36px;
+  border: 1px dashed var(--hx-line-strong);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.hx .hx-empty-ico {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--hx-scan-dim);
+  color: var(--hx-scan);
+}
+
+.hx .hx-empty h2 {
+  font-size: 1.6rem;
+}
+
+.hx .hx-empty p {
+  max-width: 46ch;
+  color: var(--hx-text-2);
+}
+
+/* ---------- role filter ---------- */
+.hx .hx-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.hx .hx-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--hx-line-strong);
+  border-radius: 999px;
+  color: var(--hx-text-2);
+  font-size: 14px;
+  font-weight: 500;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.hx .hx-role span {
+  color: var(--hx-text-3);
+  font-family: var(--hx-mono);
+  font-size: 12.5px;
+}
+
+.hx .hx-role:hover {
+  border-color: var(--hx-scan);
+  color: var(--hx-text);
+}
+
+.hx .hx-role.on {
+  border-color: var(--hx-scan);
+  background: var(--hx-scan-dim);
+  color: var(--hx-text);
+}
+
+/* ---------- stats ---------- */
+.hx .hx-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--hx-line-strong);
+  border-bottom: 1px solid var(--hx-line-strong);
+}
+
+.hx .hx-stats > div {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px;
+  border-left: 1px solid var(--hx-line);
+}
+
+.hx .hx-stats > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.hx .hx-stats b {
+  font-family: var(--hx-display);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.hx .hx-stats b.up {
+  color: var(--hx-match);
+}
+
+.hx .hx-stats b.down {
+  color: var(--hx-miss);
+}
+
+.hx .hx-stats span {
+  margin-top: 8px;
+  color: var(--hx-text-3);
+  font-size: 13.5px;
+}
+
+/* ---------- chart ---------- */
+.hx .hx-chart-card {
+  margin-top: 36px;
+  padding: 26px 26px 20px;
+  border: 1px solid var(--hx-line-strong);
+  border-radius: 20px;
+  background: var(--hx-panel);
+}
+
+.hx .hx-chart-card h2,
+.hx .hx-list-wrap h2 {
+  margin-bottom: 18px;
+  font-size: 1.3rem;
+}
+
+.hx .hx-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hx .hx-grid {
+  stroke: var(--hx-line);
+  stroke-width: 1;
+}
+
+.hx .hx-axis {
+  fill: var(--hx-text-3);
+  font-family: var(--hx-mono);
+  font-size: 11px;
+}
+
+.hx .hx-threshold {
+  stroke: rgba(74, 222, 128, 0.5);
+  stroke-width: 1;
+  stroke-dasharray: 5 5;
+}
+
+.hx .hx-threshold-label {
+  fill: rgba(74, 222, 128, 0.85);
+  font-family: var(--hx-mono);
+  font-size: 10.5px;
+}
+
+.hx .hx-line {
+  fill: none;
+  stroke: var(--hx-scan);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hx .hx-dot {
+  stroke: var(--hx-panel);
+  stroke-width: 2.5;
+}
+
+.hx .hx-last {
+  fill: var(--hx-text);
+  font-family: var(--hx-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* ---------- list ---------- */
+.hx .hx-list-wrap {
+  margin-top: 44px;
+}
+
+.hx .hx-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 0;
+  border-top: 1px solid var(--hx-line);
+}
+
+.hx .hx-row:last-child {
+  border-bottom: 1px solid var(--hx-line);
+}
+
+.hx .hx-score {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid;
+  border-radius: 16px;
+  font-family: var(--hx-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.hx .hx-row-main strong {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.hx .hx-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+  color: var(--hx-text-3);
+  font-size: 13.5px;
+}
+
+.hx .hx-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+}
+
+.hx .hx-verdict {
+  display: -webkit-box;
+  margin-top: 8px;
+  color: var(--hx-text-2);
+  font-size: 14.5px;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hx .hx-row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 760px) {
+  .hx .hx-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hx .hx-stats > div {
+    padding: 20px 18px;
+  }
+
+  .hx .hx-stats > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .hx .hx-stats > div:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--hx-line);
+  }
+}
+
+@media (max-width: 640px) {
+  .hx .hx-topbar,
+  .hx .hx-wrap {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .hx .hx-chart-card {
+    padding: 18px 14px 14px;
+  }
+
+  .hx .hx-empty {
+    padding: 32px 22px;
+  }
+
+  .hx .hx-row {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .hx .hx-score {
+    width: 48px;
+    height: 48px;
+    font-size: 1.2rem;
+  }
+
+  .hx .hx-row-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hx *,
+  .hx *::before,
+  .hx *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -23,15 +23,37 @@ usage_collection.create_index(
     unique=True,
     name="unique_email_daily_usage",
 )
+# Fast per-user history lookups (latest first).
+analyses_collection.create_index(
+    [("email", 1), ("created_at", -1)],
+    name="email_created_at",
+)
 
 
 # ======================================================
 # RESUME ANALYSIS FUNCTIONS
 # ======================================================
 
-def save_analysis(filename: str, result: dict) -> str:
-    """Save resume analysis to MongoDB."""
+def _to_iso(value):
+    """MongoDB ka naive UTC datetime timezone ke saath ISO string banata hai
+    (warna browser time 5.5 ghante galat dikhata hai)."""
+    if isinstance(value, datetime):
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value.isoformat()
+
+    return value
+
+
+def save_analysis(filename: str, result: dict, email: str) -> str:
+    """Save resume analysis to MongoDB for one verified email."""
+    normalized_email = email.strip().lower()
+
+    if not normalized_email:
+        raise ValueError("A verified email is required to save an analysis.")
+
     document = {
+        "email": normalized_email,
         "filename": filename,
         "result": result,
         "created_at": datetime.now(timezone.utc),
@@ -41,43 +63,77 @@ def save_analysis(filename: str, result: dict) -> str:
     return str(inserted.inserted_id)
 
 
-def get_history(limit: int = 20) -> list:
-    """Return the latest resume analyses."""
+def get_history(email: str, limit: int = 20) -> list:
+    """Return the latest analyses of ONE user (without the resume text)."""
+    normalized_email = email.strip().lower()
+
+    if not normalized_email:
+        return []
+
+    limit = max(1, min(int(limit), 100))
+
+    projection = {
+        "filename": 1,
+        "created_at": 1,
+        "result.ats_score": 1,
+        "result.target_role": 1,
+        "result.overall_verdict": 1,
+        "result.category_scores": 1,
+    }
+
     items = []
 
     cursor = (
-        analyses_collection.find({}, {"result.resume_text": 0})
+        analyses_collection.find({"email": normalized_email}, projection)
         .sort("created_at", -1)
         .limit(limit)
     )
 
     for document in cursor:
         document["_id"] = str(document["_id"])
+        document["created_at"] = _to_iso(document.get("created_at"))
         items.append(document)
 
     return items
 
 
-def get_analysis(analysis_id: str):
-    """Retrieve a resume analysis by ID."""
+def get_analysis(analysis_id: str, email: str):
+    """Retrieve ONE analysis, but only if it belongs to this email."""
+    normalized_email = email.strip().lower()
+
+    if not normalized_email:
+        return None
+
     try:
         document = analyses_collection.find_one(
-            {"_id": ObjectId(analysis_id)}
+            {
+                "_id": ObjectId(analysis_id),
+                "email": normalized_email,
+            }
         )
     except (InvalidId, TypeError):
         return None
 
     if document:
         document["_id"] = str(document["_id"])
+        document["created_at"] = _to_iso(document.get("created_at"))
 
     return document
 
 
-def delete_analysis(analysis_id: str) -> bool:
-    """Delete a resume analysis by ID."""
+def delete_analysis(analysis_id: str, email: str) -> bool:
+    """Delete an analysis, but only if it belongs to this email."""
+    normalized_email = email.strip().lower()
+
+    if not normalized_email:
+        return False
+
     try:
         result = analyses_collection.delete_one(
-            {"_id": ObjectId(analysis_id)}
+            {
+                "_id": ObjectId(analysis_id),
+                "email": normalized_email,
+            }
         )
     except (InvalidId, TypeError):
         return False
