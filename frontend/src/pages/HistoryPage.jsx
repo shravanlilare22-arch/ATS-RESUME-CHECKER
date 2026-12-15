@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getHistory, deleteHistoryItem } from "../services/api";
 import { getFriendlyError } from "../utils/validation";
 import "../history.css";
+import ThemeToggle from "../components/ThemeToggle";
 
 // ================= CONSTANTS =================
 const SESSION_MESSAGE =
@@ -13,10 +14,14 @@ const isAuthError = (err) => [401, 403].includes(err?.response?.status);
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 function getScoreMeta(score) {
-  if (score >= 70) return { label: "Strong match", color: "#22c55e" };
-  if (score >= 40) return { label: "Moderate match", color: "#f59e0b" };
-  return { label: "Needs work", color: "#ef4444" };
+  if (score >= 70) return { label: "Strong match", color: "var(--score-good)" };
+  if (score >= 40) return { label: "Moderate match", color: "var(--score-mid)" };
+  return { label: "Needs work", color: "var(--score-low)" };
 }
+
+// Kisi bhi color ka halka (transparent) version
+const tint = (color, percent) =>
+  `color-mix(in srgb, ${color} ${percent}%, transparent)`;
 
 const formatShort = (date) =>
   date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
@@ -152,7 +157,7 @@ function ScoreChart({ series }) {
             cx={p.x}
             cy={p.y}
             r={i === last ? 7 : 5}
-            fill={getScoreMeta(p.score).color}
+            style={{ fill: getScoreMeta(p.score).color }}
             className="hx-dot"
           >
             <title>
@@ -319,6 +324,7 @@ function HistoryPage() {
           <Icon name="back" size={18} />
           ATS Checker
         </button>
+        <ThemeToggle />
 
         <button
           type="button"
@@ -472,8 +478,8 @@ function HistoryPage() {
                         className="hx-score"
                         style={{
                           color: meta.color,
-                          background: `${meta.color}1f`,
-                          borderColor: `${meta.color}55`,
+                          background: tint(meta.color, 12),
+                          borderColor: tint(meta.color, 33),
                         }}
                         title={meta.label}
                       >

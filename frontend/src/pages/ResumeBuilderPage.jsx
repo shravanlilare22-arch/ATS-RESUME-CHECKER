@@ -8,6 +8,7 @@ import {
   validateResume,
   generateResumePdf,
 } from "../utils/resumeBuilder";
+import ThemeToggle from "../components/ThemeToggle";
 import "../App.css";
 
 // ================= DRAFT + BLANK ITEMS =================
@@ -391,6 +392,7 @@ function ResumeBuilderPage() {
               </svg>
               <span>Back</span>
             </button>
+            <ThemeToggle />
 
             <button
               type="button"

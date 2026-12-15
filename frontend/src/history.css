@@ -5,29 +5,48 @@
    Sab kuch .hx ke andar hai, isliye App.css se nahi takrayega.
    ========================================================= */
 
-body:has(.hx) {
-  background: #070d1a;
-}
-
 .hx {
   --hx-bg: #070d1a;
+  --hx-bg-rgb: 7, 13, 26;
   --hx-panel: #0e1a31;
-  --hx-line: rgba(150, 180, 255, 0.14);
-  --hx-line-strong: rgba(150, 180, 255, 0.26);
+  --hx-pop: #0b1527;
+  --hx-pop-rgb: 11, 21, 39;
+  --hx-input: #0a1426;
+  --hx-surface-strong: #1a2744;
+  --hx-ink-rgb: 255, 255, 255;
+  --hx-line-rgb: 150, 180, 255;
+  --hx-line: rgba(var(--hx-line-rgb), 0.14);
+  --hx-line-strong: rgba(var(--hx-line-rgb), 0.26);
   --hx-text: #e8eef9;
   --hx-text-2: #9fb0cf;
   --hx-text-3: #8190ad;
   --hx-scan: #35d6e4;
-  --hx-scan-dim: rgba(53, 214, 228, 0.14);
+  --hx-scan-rgb: 53, 214, 228;
+  --hx-scan-dim: rgba(var(--hx-scan-rgb), 0.14);
+  --hx-scan-hover: #5ce2ee;
+  --hx-on-scan: #04222a;
+  --hx-on-scan-rgb: 4, 34, 42;
+  --hx-on-scan-dim: #d4f4f7;
   --hx-match: #4ade80;
+  --hx-match-rgb: 74, 222, 128;
   --hx-miss: #ff7a6b;
+  --hx-miss-rgb: 255, 122, 107;
+  --hx-miss-text: #ff9b8f;
+  --hx-amber: #f59e0b;
+  --hx-amber-rgb: 245, 158, 11;
+  --hx-amber-text: #f2c27a;
+  --hx-shadow-rgb: 0, 0, 0;
+  --hx-shadow-k: 1;
+  --hx-scrim-rgb: 3, 7, 15;
+  --hx-avatar-a: #1a2d52;
+  --hx-avatar-b: #0b1527;
   --hx-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --hx-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --hx-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
 
   width: 100%;
   min-height: 100vh;
-  background: radial-gradient(ellipse 70% 38% at 50% 0%, rgba(53, 214, 228, 0.09), transparent),
+  background: radial-gradient(ellipse 70% 38% at 50% 0%, rgba(var(--hx-scan-rgb), 0.09), transparent),
     var(--hx-bg);
   color: var(--hx-text);
   font-family: var(--hx-body);
@@ -37,6 +56,42 @@ body:has(.hx) {
   text-align: left;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+
+/* ---------- LIGHT THEME ---------- */
+html[data-theme="light"] .hx {
+  --hx-bg: #f4f7fb;
+  --hx-bg-rgb: 244, 247, 251;
+  --hx-panel: #ffffff;
+  --hx-pop: #ffffff;
+  --hx-pop-rgb: 255, 255, 255;
+  --hx-input: #f3f6fb;
+  --hx-surface-strong: #e6ebf4;
+  --hx-ink-rgb: 15, 30, 60;
+  --hx-line-rgb: 30, 60, 120;
+  --hx-text: #0e1a31;
+  --hx-text-2: #3f4f6b;
+  --hx-text-3: #61718f;
+  --hx-scan: #0b7a8c;
+  --hx-scan-rgb: 11, 122, 140;
+  --hx-scan-hover: #096575;
+  --hx-on-scan: #ffffff;
+  --hx-on-scan-rgb: 255, 255, 255;
+  --hx-on-scan-dim: #0b5c6b;
+  --hx-match: #15803d;
+  --hx-match-rgb: 21, 128, 61;
+  --hx-miss: #c8402f;
+  --hx-miss-rgb: 200, 64, 47;
+  --hx-miss-text: #b83a2a;
+  --hx-amber: #b45309;
+  --hx-amber-rgb: 180, 83, 9;
+  --hx-amber-text: #92400e;
+  --hx-shadow-rgb: 30, 50, 90;
+  --hx-shadow-k: 0.32;
+  --hx-scrim-rgb: 15, 23, 42;
+  --hx-avatar-a: #dff3f6;
+  --hx-avatar-b: #c4e4ea;
 }
 
 .hx,
@@ -128,7 +183,7 @@ body:has(.hx) {
   padding: 0 16px 0 12px;
   border: 1px solid var(--hx-line-strong);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(var(--hx-ink-rgb), 0.05);
   color: var(--hx-text);
   font-size: 14px;
   font-weight: 600;
@@ -172,17 +227,17 @@ body:has(.hx) {
 
 .hx .hx-btn-primary {
   background: var(--hx-scan);
-  color: #04222a;
+  color: var(--hx-on-scan);
 }
 
 .hx .hx-btn-primary:hover {
-  background: #5ce2ee;
+  background: var(--hx-scan-hover);
   transform: translateY(-1px);
 }
 
 .hx .hx-btn-ghost {
   border: 1px solid var(--hx-line-strong);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--hx-ink-rgb), 0.03);
   color: var(--hx-text);
 }
 
@@ -192,13 +247,13 @@ body:has(.hx) {
 }
 
 .hx .hx-btn-danger {
-  border: 1px solid rgba(255, 122, 107, 0.5);
-  background: rgba(255, 122, 107, 0.12);
-  color: #ff9b8f;
+  border: 1px solid rgba(var(--hx-miss-rgb), 0.5);
+  background: rgba(var(--hx-miss-rgb), 0.12);
+  color: var(--hx-miss-text);
 }
 
 .hx .hx-btn-danger:hover:not(:disabled) {
-  background: rgba(255, 122, 107, 0.22);
+  background: rgba(var(--hx-miss-rgb), 0.22);
 }
 
 .hx .hx-btn:disabled {
@@ -217,7 +272,7 @@ body:has(.hx) {
 }
 
 .hx .hx-icon-btn:hover {
-  background: rgba(255, 122, 107, 0.12);
+  background: rgba(var(--hx-miss-rgb), 0.12);
   color: var(--hx-miss);
 }
 
@@ -225,10 +280,10 @@ body:has(.hx) {
 .hx .hx-alert {
   margin: 0 0 20px;
   padding: 14px 16px;
-  border: 1px solid rgba(255, 122, 107, 0.4);
+  border: 1px solid rgba(var(--hx-miss-rgb), 0.4);
   border-radius: 12px;
-  background: rgba(255, 122, 107, 0.1);
-  color: #ff9b8f;
+  background: rgba(var(--hx-miss-rgb), 0.1);
+  color: var(--hx-miss-text);
   font-size: 14.5px;
   line-height: 1.5;
 }
@@ -245,7 +300,7 @@ body:has(.hx) {
   padding: 44px 36px;
   border: 1px dashed var(--hx-line-strong);
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(var(--hx-ink-rgb), 0.02);
 }
 
 .hx .hx-empty-ico {
@@ -380,13 +435,13 @@ body:has(.hx) {
 }
 
 .hx .hx-threshold {
-  stroke: rgba(74, 222, 128, 0.5);
+  stroke: rgba(var(--hx-match-rgb), 0.5);
   stroke-width: 1;
   stroke-dasharray: 5 5;
 }
 
 .hx .hx-threshold-label {
-  fill: rgba(74, 222, 128, 0.85);
+  fill: rgba(var(--hx-match-rgb), 0.85);
   font-family: var(--hx-mono);
   font-size: 10.5px;
 }
@@ -539,4 +594,9 @@ body:has(.hx) {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+.hx .hx-topbar .theme-toggle {
+  margin-left: auto;
+  margin-right: 12px;
 }

@@ -12,6 +12,7 @@ import NameEmailModal from "../components/NameEmailModal";
 import { saveVisitor } from "../services/api";
 import { getProfilePhoto } from "../services/profileStore";
 import NotificationBell from "../components/NotificationBell";
+import ThemeToggle from "../components/ThemeToggle";
 import { UPDATES } from "../data/updates";
 import "../landing.css";
 
@@ -100,6 +101,12 @@ const ICONS = {
     </>
   ),
   compare: <path d="M8 7l-4 5 4 5M16 7l4 5-4 5" />,
+  zoom: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </>
+  ),
 };
 
 function Icon({ name, size = 20, className = "" }) {
@@ -538,6 +545,7 @@ function AtsVision({ onBuild }) {
           <div className="lx-vision-handle" style={{ left: `${pos}%` }}>
             <span>
               <Icon name="compare" size={20} />
+
             </span>
           </div>
 
@@ -691,7 +699,26 @@ function HowItWorks() {
     </section>
   );
 }
+// ================= BRAND (bada gol logo + zoom badge) =================
+function BrandMark() {
+  return (
+    <>
+      <span className="lx-brand-logo">
+        <img src={logo} alt="" />
+        <span className="lx-brand-zoom" aria-hidden="true">
+          <Icon name="zoom" size={12} />
+        </span>
+      </span>
 
+      <span className="lx-brand-text">
+        <strong>
+          ATS Resume <em>Checker</em>
+        </strong>
+        <small>Free resume scanner</small>
+      </span>
+    </>
+  );
+}
 function Mark({ ok }) {
   return (
     <span
@@ -930,8 +957,7 @@ function LandingPage() {
             onClick={() => setLogoOpen(true)}
             aria-label="View logo"
           >
-            <img src={logo} alt="ATS Resume Checker" />
-            <span>ATS Resume Checker</span>
+            <BrandMark />
           </button>
 
           <nav className="lx-links" aria-label="Main">
@@ -947,740 +973,753 @@ function LandingPage() {
             ))}
           </nav>
 
-          <div className="lx-nav-right">
+          <div className="lx-nav-tools">
+            <ThemeToggle />
             <NotificationBell user={user} />
+          </div>
 
-            <div className="lx-desktop-only">
-              {user ? (
-                <div className="lx-profile-wrap" ref={profileRef}>
-                  <button
-                    type="button"
-                    className={`lx-chip ${profileOpen ? "open" : ""}`}
-                    onClick={() => setProfileOpen((prev) => !prev)}
+          {user ? (
+            <div className="lx-profile-wrap lx-desktop-profile" ref={profileRef}>
+              <button
+                type="button"
+                className={`lx-chip ${profileOpen ? "open" : ""}`}
+                onClick={() => setProfileOpen((prev) => !prev)}
+              >
+                <span className="lx-avatar">
+                  {photo ? (
+                    <img
+                      src={photo}
+                      alt="Profile photo"
+                      onClick={handlePhotoPreview}
+                      style={{ cursor: "zoom-in" }}
+                      title="Click to zoom"
+                    />
+                  ) : (
+                    user.name.charAt(0).toUpperCase()
+                  )}
+                </span>
+                {user.name}
+                <Icon name="chevron" size={16} className="lx-chev" />
+              </button>
+
+              <AnimatePresence>
+                {profileOpen && (
+                  <motion.div
+                    className="lx-dropdown"
+                    initial={{ opacity: 0, y: -8, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                    transition={{ duration: 0.2 }}
                   >
-                    <span className="lx-avatar">
-                      {photo ? (
-                        <img
-                          src={photo}
-                          alt="Profile photo"
-                          onClick={handlePhotoPreview}
-                          style={{ cursor: "zoom-in" }}
-                          title="Click to zoom"
-                        />
-                      ) : (
-                        user.name.charAt(0).toUpperCase()
-                      )}
-                    </span>
-                    {user.name}
-                    <Icon name="chevron" size={16} className="lx-chev" />
-                  </button>
-
-                  <AnimatePresence>
-                    {profileOpen && (
-                      <motion.div
-                        className="lx-dropdown"
-                        initial={{ opacity: 0, y: -8, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -8, scale: 0.97 }}
-                        transition={{ duration: 0.2 }}
+                    <div className="lx-user-box">
+                      <div
+                        className="lx-avatar big"
+                        onClick={handlePhotoPreview}
+                        style={{ cursor: photo ? "zoom-in" : "default" }}
                       >
-                        <div className="lx-user-box">
-                          <div
-                            className="lx-avatar big"
-                            onClick={handlePhotoPreview}
-                            style={{ cursor: photo ? "zoom-in" : "default" }}
-                          >
-                            {photo ? (
-                              <img src={photo} alt="Profile photo" />
-                            ) : (
-                              user.name.charAt(0).toUpperCase()
-                            )}
-                          </div>
-                          <div className="lx-user-info">
-                            <strong>{user.name}</strong>
-                            <small>{user.email}</small>
-                          </div>
-                        </div>
+                        {photo ? (
+                          <img src={photo} alt="Profile photo" />
+                        ) : (
+                          user.name.charAt(0).toUpperCase()
+                        )}
+                      </div>
+                      <div className="lx-user-info">
+                        <strong>{user.name}</strong>
+                        <small>{user.email}</small>
+                      </div>
+                    </div>
 
-                        <div className="lx-sep" />
+                    <div className="lx-sep" />
 
-                        <button
-                          type="button"
-                          className="lx-menu-item"
-                          onClick={handleProfilePage}
-                        >
-                          <Icon name="user" />
-                          Profile
-                        </button>
+                    <button
+                      type="button"
+                      className="lx-menu-item"
+                      onClick={handleProfilePage}
+                    >
+                      <Icon name="user" />
+                      Profile
+                    </button>
 
-                        <button
-                          type="button"
-                          className="lx-menu-item danger"
-                          onClick={handleLogout}
-                        >
-                          <Icon name="logout" />
-                          Logout
-                        </button>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  className="lx-btn lx-btn-primary lx-btn-sm"
-                  onClick={() => setShowVisitorModal(true)}
-                >
-                  <Icon name="user" size={18} />
-                  Get Started
-                </button>
-              )}
+                    <button
+                      type="button"
+                      className="lx-menu-item danger"
+                      onClick={handleLogout}
+                    >
+                      <Icon name="logout" />
+                      Logout
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
-
+          ) : (
             <button
               type="button"
-              className="lx-burger"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
+              className="lx-btn lx-btn-primary lx-btn-sm"
+              onClick={() => setShowVisitorModal(true)}
             >
-              <Icon name="menu" size={24} />
+              <Icon name="user" size={18} />
+              Get Started
             </button>
-          </div>
+          )}
+
+        <button
+          type="button"
+          className="lx-burger"
+          onClick={() => setMenuOpen(true)}
+          aria-label="Open menu"
+        >
+          <Icon name="menu" size={24} />
+        </button>
         </div>
       </header>
 
       {/* ================= MOBILE DRAWER ================= */}
       <AnimatePresence>
         {menuOpen && (
-          <motion.div
-            className="lx-drawer-root"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <div className="lx-overlay" onClick={() => setMenuOpen(false)} />
+      <motion.div
+        className="lx-drawer-root"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
+      >
+        <div className="lx-overlay" onClick={() => setMenuOpen(false)} />
 
-            <motion.aside
-              className="lx-drawer"
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "tween", duration: 0.28 }}
+        <motion.aside
+          className="lx-drawer"
+          initial={{ x: "100%" }}
+          animate={{ x: 0 }}
+          exit={{ x: "100%" }}
+          transition={{ type: "tween", duration: 0.28 }}
+        >
+          <div className="lx-drawer-head">
+            <button
+              type="button"
+              className="lx-brand"
+              onClick={() => {
+                setMenuOpen(false);
+                setLogoOpen(true);
+              }}
+              aria-label="View logo"
             >
-              <div className="lx-drawer-head">
-                <button
-                  type="button"
-                  className="lx-brand"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setLogoOpen(true);
-                  }}
-                  aria-label="View logo"
-                >
-                  <img src={logo} alt="ATS Resume Checker" />
-                  <span>ATS Resume Checker</span>
-                </button>
+              <img src={logo} alt="ATS Resume Checker" />
+              <span>ATS Resume Checker</span>
+            </button>
 
-                <button
-                  type="button"
-                  className="lx-burger lx-burger-in"
-                  onClick={() => setMenuOpen(false)}
-                  aria-label="Close menu"
+            <button
+              type="button"
+              className="lx-burger lx-burger-in"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Close menu"
+            >
+              <Icon name="close" size={24} />
+            </button>
+          </div>
+
+          <div className="lx-drawer-links">
+            {NAV_LINKS.map((l) => (
+              <button
+                key={l.target}
+                type="button"
+                className="lx-drawer-item"
+                onClick={() => handleNavClick(l.target)}
+              >
+                <Icon name={l.icon} size={22} />
+                {l.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="lx-drawer-tools">
+            <div className="lx-drawer-tool">
+              <span>Theme</span>
+              <ThemeToggle />
+            </div>
+
+            <div className="lx-drawer-tool">
+              <span>Updates</span>
+              <NotificationBell user={user} />
+            </div>
+          </div>
+
+          {user ? (
+            <>
+              <div className="lx-drawer-user">
+                <div
+                  className="lx-avatar big"
+                  onClick={handlePhotoPreview}
+                  style={{ cursor: photo ? "zoom-in" : "default" }}
                 >
-                  <Icon name="close" size={24} />
-                </button>
+                  {photo ? (
+                    <img src={photo} alt="Profile photo" />
+                  ) : (
+                    user.name.charAt(0).toUpperCase()
+                  )}
+                </div>
+                <div className="lx-user-info">
+                  <strong>{user.name}</strong>
+                  <small>{user.email}</small>
+                </div>
               </div>
 
               <div className="lx-drawer-links">
-                {NAV_LINKS.map((l) => (
-                  <button
-                    key={l.target}
-                    type="button"
-                    className="lx-drawer-item"
-                    onClick={() => handleNavClick(l.target)}
-                  >
-                    <Icon name={l.icon} size={22} />
-                    {l.label}
-                  </button>
-                ))}
+                <button
+                  type="button"
+                  className="lx-drawer-item"
+                  onClick={handleProfilePage}
+                >
+                  <Icon name="user" size={22} />
+                  Profile
+                </button>
+                <button
+                  type="button"
+                  className="lx-drawer-item danger"
+                  onClick={handleLogout}
+                >
+                  <Icon name="logout" size={22} />
+                  Logout
+                </button>
               </div>
-
-              {user ? (
-                <>
-                  <div className="lx-drawer-user">
-                    <div
-                      className="lx-avatar big"
-                      onClick={handlePhotoPreview}
-                      style={{ cursor: photo ? "zoom-in" : "default" }}
-                    >
-                      {photo ? (
-                        <img src={photo} alt="Profile photo" />
-                      ) : (
-                        user.name.charAt(0).toUpperCase()
-                      )}
-                    </div>
-                    <div className="lx-user-info">
-                      <strong>{user.name}</strong>
-                      <small>{user.email}</small>
-                    </div>
-                  </div>
-
-                  <div className="lx-drawer-links">
-                    <button
-                      type="button"
-                      className="lx-drawer-item"
-                      onClick={handleProfilePage}
-                    >
-                      <Icon name="user" size={22} />
-                      Profile
-                    </button>
-                    <button
-                      type="button"
-                      className="lx-drawer-item danger"
-                      onClick={handleLogout}
-                    >
-                      <Icon name="logout" size={22} />
-                      Logout
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className="lx-drawer-cta">
-                  <button
-                    type="button"
-                    className="lx-btn lx-btn-primary"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setShowVisitorModal(true);
-                    }}
-                  >
-                    <Icon name="user" size={20} />
-                    Get Started
-                  </button>
-                </div>
-              )}
-            </motion.aside>
-          </motion.div>
+            </>
+          ) : (
+            <div className="lx-drawer-cta">
+              <button
+                type="button"
+                className="lx-btn lx-btn-primary"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setShowVisitorModal(true);
+                }}
+              >
+                <Icon name="user" size={20} />
+                Get Started
+              </button>
+            </div>
+          )}
+        </motion.aside>
+        </motion.div>
         )}
       </AnimatePresence>
 
       <div className="lx-main">
-        {/* ================= HERO ================= */}
-        <section className="lx-hero" id="home">
-          <div className="lx-wrap lx-hero-grid">
-            <div className="lx-hero-text">
-              <span className="lx-live">
-                <i />
-                Smarter Resume Insights
-              </span>
+    {/* ================= HERO ================= */}
+    <section className="lx-hero" id="home">
+      <div className="lx-wrap lx-hero-grid">
+        <div className="lx-hero-text">
+          <span className="lx-live">
+            <i />
+            Smarter Resume Insights
+          </span>
 
-              <h1 className="lx-h1">
-                Know if your resume passes the ATS before you hit apply.
-              </h1>
+          <h1 className="lx-h1">
+            Know if your resume passes the ATS before you hit apply.
+          </h1>
 
-              <p className="lx-hero-p">
-                Upload your resume, tell us the role you're targeting, and get
-                an AI-powered analysis with a real ATS-style score, honest
-                feedback, and concrete suggestions to improve.
-              </p>
+          <p className="lx-hero-p">
+            Upload your resume, tell us the role you're targeting, and get
+            an AI-powered analysis with a real ATS-style score, honest
+            feedback, and concrete suggestions to improve.
+          </p>
 
-              <div className="lx-hero-btns">
-                <button
-                  type="button"
-                  className="lx-btn lx-btn-primary"
-                  onClick={handleCheckResumeClick}
-                >
-                  Check my resume
-                  <Icon name="arrow" size={18} />
-                </button>
+          <div className="lx-hero-btns">
+            <button
+              type="button"
+              className="lx-btn lx-btn-primary"
+              onClick={handleCheckResumeClick}
+            >
+              Check my resume
+              <Icon name="arrow" size={18} />
+            </button>
 
-                <button
-                  type="button"
-                  className="lx-btn lx-btn-ghost"
-                  onClick={handleBuildResume}
-                >
-                  Build my resume
-                </button>
+            <button
+              type="button"
+              className="lx-btn lx-btn-ghost"
+              onClick={handleBuildResume}
+            >
+              Build my resume
+            </button>
 
-                <button
-                  type="button"
-                  className="lx-btn lx-btn-link"
-                  onClick={() => scrollToSection("how-it-works")}
-                >
-                  How it works
-                </button>
-              </div>
-            </div>
-
-            <ScanStage />
+            <button
+              type="button"
+              className="lx-btn lx-btn-link"
+              onClick={() => scrollToSection("how-it-works")}
+            >
+              How it works
+            </button>
           </div>
-        </section>
+        </div>
 
-        {/* ================= WHAT'S NEW ================= */}
-        <section className="lx-sec lx-sec-flush" aria-labelledby="lx-new-h">
-          <div className="lx-wrap">
-            <div className="lx-head">
-              <h2 id="lx-new-h" className="lx-h2">
-                What's new
-              </h2>
-              <p className="lx-sub">
-                These are live now. More is on the way.
-              </p>
-            </div>
-
-            <div className="lx-new-grid">
-              {newUpdates.map((item) => (
-                <article className="lx-new-item" key={item.id}>
-                  <span className="lx-new-ico" aria-hidden="true">
-                    {item.icon}
-                  </span>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-
-                  {item.path && (
-                    <button
-                      type="button"
-                      className="lx-btn lx-btn-link lx-btn-inline"
-                      onClick={() => navigate(item.path)}
-                    >
-                      {item.cta || "Open"}
-                      <Icon name="arrow" size={16} />
-                    </button>
-                  )}
-                </article>
-              ))}
-            </div>
-
-            {soonUpdates.length > 0 && (
-              <div className="lx-soon">
-                <h3>Coming soon</h3>
-
-                <ul>
-                  {soonUpdates.map((item) => (
-                    <li key={item.id}>
-                      <span aria-hidden="true">{item.icon}</span>
-                      <div>
-                        <strong>{item.title}</strong>
-                        <p>{item.text}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* ================= FEATURES ================= */}
-        <section className="lx-sec" id="features" aria-label="Features">
-          <div className="lx-wrap">
-            <div className="lx-bento">
-              {FEATURES.map((f, i) => (
-                <article
-                  key={f.title}
-                  className={`lx-tile ${i === 0 ? "lx-tile-tall" : ""}`}
-                >
-                  <span className="lx-tile-ico">
-                    <Icon name={f.icon} size={22} />
-                  </span>
-                  <h3>{f.title}</h3>
-                  <p>{f.desc}</p>
-                  <FeatureViz kind={f.viz} />
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= ATS VISION ================= */}
-        <AtsVision onBuild={handleBuildResume} />
-
-        {/* ================= TRUTH ================= */}
-        <TruthSection onBuild={handleBuildResume} />
-
-        {/* ================= BUILT FOR JOB SEEKERS ================= */}
-        <section className="lx-sec">
-          <div className="lx-wrap">
-            <div className="lx-head">
-              <h2 className="lx-h2">Built for Job Seekers</h2>
-              <p className="lx-sub">
-                Our ATS checker helps you improve your resume with an
-                AI-powered, role-specific analysis.
-              </p>
-            </div>
-
-            <div className="lx-stats">
-              {STATS.map((s) => (
-                <div className="lx-stat" key={s.title}>
-                  <Icon name={s.icon} size={24} className="lx-stat-ico" />
-                  <b>{s.value}</b>
-                  <strong>{s.title}</strong>
-                  <p>{s.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= HOW IT WORKS ================= */}
-        <HowItWorks />
-
-        {/* ================= WHY PROFESSIONALS TRUST US ================= */}
-        <section className="lx-sec">
-          <div className="lx-wrap">
-            <div className="lx-head">
-              <h2 className="lx-h2">Why Professionals Trust Us</h2>
-              <p className="lx-sub">
-                We're committed to providing the most reliable, secure, and
-                effective resume analysis tool available.
-              </p>
-            </div>
-
-            <div className="lx-trust">
-              {TRUST.map((t) => (
-                <div className="lx-trust-item" key={t.title}>
-                  <span className="lx-trust-ico">
-                    <Icon name={t.icon} size={22} />
-                  </span>
-                  <div>
-                    <strong>{t.title}</strong>
-                    <p>{t.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= LIST OF THE CHECKS ================= */}
-        <section className="lx-sec">
-          <div className="lx-wrap">
-            <div className="lx-head">
-              <h2 className="lx-h2">List of the checks you'll receive:</h2>
-            </div>
-
-            <div className="lx-checks">
-              {CHECK_GROUPS.map((g) => (
-                <div className="lx-check-col" key={g.title}>
-                  <h3>
-                    <span className="lx-check-ico">
-                      {g.letter ? g.letter : <Icon name={g.icon} size={18} />}
-                    </span>
-                    {g.title}
-                  </h3>
-                  <ul>
-                    {g.items.map((item) => (
-                      <li key={item}>
-                        <Icon name="checkc" size={16} />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-
-              <div className="lx-check-extra">
-                {CHECK_EXTRA.map((item) => (
-                  <div className="lx-check-xitem" key={item}>
-                    <Icon name="checkc" size={18} />
-                    <strong>{item}</strong>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= TIPS ================= */}
-        <section className="lx-sec" id="tips">
-          <div className="lx-wrap">
-            <div className="lx-head">
-              <h2 className="lx-h2">Resume tips that help you pass the ATS</h2>
-              <p className="lx-sub">
-                Small changes make a big difference. Follow these before you
-                upload your resume.
-              </p>
-            </div>
-
-            <div className="lx-tips">
-              {TIPS.map((tip) => (
-                <div className="lx-tip" key={tip.title}>
-                  <h3>{tip.title}</h3>
-                  <p>{tip.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= WHY CHOOSE OUR ATS CHECKER ================= */}
-        <section className="lx-sec">
-          <div className="lx-wrap lx-narrow">
-            <div className="lx-head">
-              <h2 className="lx-h2">Why Choose Our ATS Checker?</h2>
-              <p className="lx-sub">
-                Compare our comprehensive tool with other resume checkers in
-                the market.
-              </p>
-            </div>
-
-            <div className="lx-table-wrap">
-              <table className="lx-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Features</th>
-                    <th scope="col" className="lx-ours">
-                      Our ATS Checker
-                    </th>
-                    <th scope="col">Other Tools</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {COMPARE.map((row) => (
-                    <tr key={row.label}>
-                      <td>
-                        {row.label}
-                        {row.soon && <span className="lx-soon-tag">Soon</span>}
-                      </td>
-                      <td className="lx-ours">
-                        <Mark ok />
-                      </td>
-                      <td>
-                        <Mark ok={row.others} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="lx-table-foot">
-              <p>
-                Get 3 free analyses every day - no hidden costs, no
-                subscriptions!
-              </p>
-              <button
-                type="button"
-                className="lx-btn lx-btn-primary"
-                onClick={handleCheckResumeClick}
-              >
-                Try It Now
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= USER FEEDBACK ================= */}
-        {FEEDBACK.length > 0 && (
-          <section className="lx-sec">
-            <div className="lx-wrap">
-              <div className="lx-head">
-                <h2 className="lx-h2">What our users say</h2>
-                <p className="lx-sub">
-                  Real feedback from people who tried the checker.
-                </p>
-              </div>
-
-              <div className="lx-feedback">
-                {FEEDBACK.map((f) => (
-                  <div className="lx-fb" key={f.name}>
-                    <p>"{f.text}"</p>
-                    <div className="lx-fb-who">
-                      <span className="lx-avatar">
-                        {f.name.charAt(0).toUpperCase()}
-                      </span>
-                      <div>
-                        <strong>{f.name}</strong>
-                        <small>{f.role}</small>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ================= READY TO LAND YOUR DREAM JOB ================= */}
-        <section className="lx-sec">
-          <div className="lx-wrap">
-            <div className="lx-cta2">
-              <h2>Ready to Land Your Dream Job?</h2>
-              <p>
-                Check your resume against the role you want and get clear fixes
-                before you apply.
-              </p>
-              <button
-                type="button"
-                className="lx-btn lx-btn-primary lx-btn-lg"
-                onClick={handleCheckResumeClick}
-              >
-                Start Free Analysis Now
-                <Icon name="arrow" size={18} />
-              </button>
-
-              <ul className="lx-cta2-points">
-                <li>
-                  <Icon name="tick" size={16} />3 free analyses every day
-                </li>
-                <li>
-                  <Icon name="tick" size={16} />
-                  Role-specific report
-                </li>
-                <li>
-                  <Icon name="tick" size={16} />
-                  AI follow-up chat
-                </li>
-              </ul>
-            </div>
-          </div>
-        </section>
+        <ScanStage />
       </div>
+    </section>
 
-      {/* ================= FOOTER ================= */}
-      <footer className="lx-footer">
-        <div className="lx-wrap">
-          <div className="lx-credits">
-            <p>
-              <strong>Developed by</strong> <span>Shravan Lilare</span>
-            </p>
-
-            <p>
-              <strong>Contributors</strong> <span>Parth Masram</span>
-              {"  ·  "}
-              <span>Sumit Mende</span>
-            </p>
-          </div>
-
-          <p className="lx-copy">
-            © 2026 ATS-RESUME-CHECKER Redressal Portal. All rights reserved.
+    {/* ================= WHAT'S NEW ================= */}
+    <section className="lx-sec lx-sec-flush" aria-labelledby="lx-new-h">
+      <div className="lx-wrap">
+        <div className="lx-head">
+          <h2 id="lx-new-h" className="lx-h2">
+            What's new
+          </h2>
+          <p className="lx-sub">
+            These are live now. More is on the way.
           </p>
         </div>
-      </footer>
 
-      {/* ================= LOGO PREVIEW ================= */}
-      <AnimatePresence>
-        {logoOpen && (
-          <motion.div
-            className="pf-lightbox"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setLogoOpen(false)}
-          >
-            <motion.div
-              className="pf-lightbox-box"
-              initial={{ scale: 0.85, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.85, y: 20 }}
-              transition={{ type: "spring", stiffness: 260, damping: 22 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                className="pf-lightbox-close"
-                onClick={() => setLogoOpen(false)}
-                aria-label="Close"
-              >
-                <Icon name="close" size={20} />
-              </button>
+        <div className="lx-new-grid">
+          {newUpdates.map((item) => (
+            <article className="lx-new-item" key={item.id}>
+              <span className="lx-new-ico" aria-hidden="true">
+                {item.icon}
+              </span>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
 
-              <img
-                className="pf-lightbox-img"
-                src={logo}
-                alt="ATS Resume Checker logo"
-              />
+              {item.path && (
+                <button
+                  type="button"
+                  className="lx-btn lx-btn-link lx-btn-inline"
+                  onClick={() => navigate(item.path)}
+                >
+                  {item.cta || "Open"}
+                  <Icon name="arrow" size={16} />
+                </button>
+              )}
+            </article>
+          ))}
+        </div>
 
-              <h3>ATS Resume Checker</h3>
-              <p>Know if your resume passes the ATS before you hit apply.</p>
+        {soonUpdates.length > 0 && (
+          <div className="lx-soon">
+            <h3>Coming soon</h3>
 
-              <button
-                type="button"
-                className="pf-lightbox-home"
-                onClick={() => {
-                  setLogoOpen(false);
-                  handleCheckResumeClick();
-                }}
-              >
-                Check my resume →
-              </button>
-            </motion.div>
-          </motion.div>
+            <ul>
+              {soonUpdates.map((item) => (
+                <li key={item.id}>
+                  <span aria-hidden="true">{item.icon}</span>
+                  <div>
+                    <strong>{item.title}</strong>
+                    <p>{item.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
-      </AnimatePresence>
+      </div>
+    </section>
 
-      {/* ================= PROFILE PHOTO ZOOM PREVIEW ================= */}
-      <AnimatePresence>
-        {photoOpen && photo && (
-          <motion.div
-            className="pf-lightbox"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setPhotoOpen(false)}
-            style={{ cursor: "zoom-out" }}
-          >
-            <motion.div
-              initial={{ scale: 0.7, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.7, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 220, damping: 22 }}
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                position: "relative",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                maxWidth: "90vw",
-                maxHeight: "90vh",
-              }}
+    {/* ================= FEATURES ================= */}
+    <section className="lx-sec" id="features" aria-label="Features">
+      <div className="lx-wrap">
+        <div className="lx-bento">
+          {FEATURES.map((f, i) => (
+            <article
+              key={f.title}
+              className={`lx-tile ${i === 0 ? "lx-tile-tall" : ""}`}
             >
-              <button
-                type="button"
-                className="pf-lightbox-close"
-                onClick={() => setPhotoOpen(false)}
-                aria-label="Close profile photo"
-                style={{
-                  position: "absolute",
-                  top: "-16px",
-                  right: "-16px",
-                  zIndex: 5,
-                }}
-              >
-                <Icon name="close" size={20} />
-              </button>
+              <span className="lx-tile-ico">
+                <Icon name={f.icon} size={22} />
+              </span>
+              <h3>{f.title}</h3>
+              <p>{f.desc}</p>
+              <FeatureViz kind={f.viz} />
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
 
-              <img
-                src={photo}
-                alt={`${user?.name || "User"} profile photo`}
-                style={{
-                  display: "block",
-                  width: "auto",
-                  height: "auto",
-                  maxWidth: "85vw",
-                  maxHeight: "85vh",
-                  objectFit: "contain",
-                  borderRadius: "12px",
-                  boxShadow: "0 15px 60px rgba(0,0,0,0.45)",
-                  cursor: "default",
-                }}
-              />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    {/* ================= ATS VISION ================= */}
+    <AtsVision onBuild={handleBuildResume} />
 
-      {/* ================= VISITOR MODAL ================= */}
-      {showVisitorModal && (
-        <NameEmailModal
-          onSubmit={handleVisitorSubmit}
-          onClose={() => setShowVisitorModal(false)}
-        />
-      )}
+    {/* ================= TRUTH ================= */}
+    <TruthSection onBuild={handleBuildResume} />
+
+    {/* ================= BUILT FOR JOB SEEKERS ================= */}
+    <section className="lx-sec">
+      <div className="lx-wrap">
+        <div className="lx-head">
+          <h2 className="lx-h2">Built for Job Seekers</h2>
+          <p className="lx-sub">
+            Our ATS checker helps you improve your resume with an
+            AI-powered, role-specific analysis.
+          </p>
+        </div>
+
+        <div className="lx-stats">
+          {STATS.map((s) => (
+            <div className="lx-stat" key={s.title}>
+              <Icon name={s.icon} size={24} className="lx-stat-ico" />
+              <b>{s.value}</b>
+              <strong>{s.title}</strong>
+              <p>{s.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* ================= HOW IT WORKS ================= */}
+    <HowItWorks />
+
+    {/* ================= WHY PROFESSIONALS TRUST US ================= */}
+    <section className="lx-sec">
+      <div className="lx-wrap">
+        <div className="lx-head">
+          <h2 className="lx-h2">Why Professionals Trust Us</h2>
+          <p className="lx-sub">
+            We're committed to providing the most reliable, secure, and
+            effective resume analysis tool available.
+          </p>
+        </div>
+
+        <div className="lx-trust">
+          {TRUST.map((t) => (
+            <div className="lx-trust-item" key={t.title}>
+              <span className="lx-trust-ico">
+                <Icon name={t.icon} size={22} />
+              </span>
+              <div>
+                <strong>{t.title}</strong>
+                <p>{t.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* ================= LIST OF THE CHECKS ================= */}
+    <section className="lx-sec">
+      <div className="lx-wrap">
+        <div className="lx-head">
+          <h2 className="lx-h2">List of the checks you'll receive:</h2>
+        </div>
+
+        <div className="lx-checks">
+          {CHECK_GROUPS.map((g) => (
+            <div className="lx-check-col" key={g.title}>
+              <h3>
+                <span className="lx-check-ico">
+                  {g.letter ? g.letter : <Icon name={g.icon} size={18} />}
+                </span>
+                {g.title}
+              </h3>
+              <ul>
+                {g.items.map((item) => (
+                  <li key={item}>
+                    <Icon name="checkc" size={16} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          <div className="lx-check-extra">
+            {CHECK_EXTRA.map((item) => (
+              <div className="lx-check-xitem" key={item}>
+                <Icon name="checkc" size={18} />
+                <strong>{item}</strong>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* ================= TIPS ================= */}
+    <section className="lx-sec" id="tips">
+      <div className="lx-wrap">
+        <div className="lx-head">
+          <h2 className="lx-h2">Resume tips that help you pass the ATS</h2>
+          <p className="lx-sub">
+            Small changes make a big difference. Follow these before you
+            upload your resume.
+          </p>
+        </div>
+
+        <div className="lx-tips">
+          {TIPS.map((tip) => (
+            <div className="lx-tip" key={tip.title}>
+              <h3>{tip.title}</h3>
+              <p>{tip.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* ================= WHY CHOOSE OUR ATS CHECKER ================= */}
+    <section className="lx-sec">
+      <div className="lx-wrap lx-narrow">
+        <div className="lx-head">
+          <h2 className="lx-h2">Why Choose Our ATS Checker?</h2>
+          <p className="lx-sub">
+            Compare our comprehensive tool with other resume checkers in
+            the market.
+          </p>
+        </div>
+
+        <div className="lx-table-wrap">
+          <table className="lx-table">
+            <thead>
+              <tr>
+                <th scope="col">Features</th>
+                <th scope="col" className="lx-ours">
+                  Our ATS Checker
+                </th>
+                <th scope="col">Other Tools</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARE.map((row) => (
+                <tr key={row.label}>
+                  <td>
+                    {row.label}
+                    {row.soon && <span className="lx-soon-tag">Soon</span>}
+                  </td>
+                  <td className="lx-ours">
+                    <Mark ok />
+                  </td>
+                  <td>
+                    <Mark ok={row.others} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="lx-table-foot">
+          <p>
+            Get 3 free analyses every day - no hidden costs, no
+            subscriptions!
+          </p>
+          <button
+            type="button"
+            className="lx-btn lx-btn-primary"
+            onClick={handleCheckResumeClick}
+          >
+            Try It Now
+          </button>
+        </div>
+      </div>
+    </section>
+
+    {/* ================= USER FEEDBACK ================= */}
+    {FEEDBACK.length > 0 && (
+      <section className="lx-sec">
+        <div className="lx-wrap">
+          <div className="lx-head">
+            <h2 className="lx-h2">What our users say</h2>
+            <p className="lx-sub">
+              Real feedback from people who tried the checker.
+            </p>
+          </div>
+
+          <div className="lx-feedback">
+            {FEEDBACK.map((f) => (
+              <div className="lx-fb" key={f.name}>
+                <p>"{f.text}"</p>
+                <div className="lx-fb-who">
+                  <span className="lx-avatar">
+                    {f.name.charAt(0).toUpperCase()}
+                  </span>
+                  <div>
+                    <strong>{f.name}</strong>
+                    <small>{f.role}</small>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {/* ================= READY TO LAND YOUR DREAM JOB ================= */}
+    <section className="lx-sec">
+      <div className="lx-wrap">
+        <div className="lx-cta2">
+          <h2>Ready to Land Your Dream Job?</h2>
+          <p>
+            Check your resume against the role you want and get clear fixes
+            before you apply.
+          </p>
+          <button
+            type="button"
+            className="lx-btn lx-btn-primary lx-btn-lg"
+            onClick={handleCheckResumeClick}
+          >
+            Start Free Analysis Now
+            <Icon name="arrow" size={18} />
+          </button>
+
+          <ul className="lx-cta2-points">
+            <li>
+              <Icon name="tick" size={16} />3 free analyses every day
+            </li>
+            <li>
+              <Icon name="tick" size={16} />
+              Role-specific report
+            </li>
+            <li>
+              <Icon name="tick" size={16} />
+              AI follow-up chat
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+{/* ================= FOOTER ================= */ }
+<footer className="lx-footer">
+  <div className="lx-wrap">
+    <div className="lx-credits">
+      <p>
+        <strong>Developed by</strong> <span>Shravan Lilare</span>
+      </p>
+
+      <p>
+        <strong>Contributors</strong> <span>Parth Masram</span>
+        {"  ·  "}
+        <span>Sumit Mende</span>
+      </p>
     </div>
+
+    <p className="lx-copy">
+      © 2026 ATS-RESUME-CHECKER Redressal Portal. All rights reserved.
+    </p>
+  </div>
+</footer>
+
+{/* ================= LOGO PREVIEW ================= */ }
+<AnimatePresence>
+  {logoOpen && (
+    <motion.div
+      className="pf-lightbox"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      onClick={() => setLogoOpen(false)}
+    >
+      <motion.div
+        className="pf-lightbox-box"
+        initial={{ scale: 0.85, y: 20 }}
+        animate={{ scale: 1, y: 0 }}
+        exit={{ scale: 0.85, y: 20 }}
+        transition={{ type: "spring", stiffness: 260, damping: 22 }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          className="pf-lightbox-close"
+          onClick={() => setLogoOpen(false)}
+          aria-label="Close"
+        >
+          <Icon name="close" size={20} />
+        </button>
+
+        <img
+          className="pf-lightbox-img"
+          src={logo}
+          alt="ATS Resume Checker logo"
+        />
+
+        <h3>ATS Resume Checker</h3>
+        <p>Know if your resume passes the ATS before you hit apply.</p>
+
+        <button
+          type="button"
+          className="pf-lightbox-home"
+          onClick={() => {
+            setLogoOpen(false);
+            handleCheckResumeClick();
+          }}
+        >
+          Check my resume →
+        </button>
+      </motion.div>
+    </motion.div>
+  )}
+</AnimatePresence>
+
+{/* ================= PROFILE PHOTO ZOOM PREVIEW ================= */ }
+<AnimatePresence>
+  {photoOpen && photo && (
+    <motion.div
+      className="pf-lightbox"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      onClick={() => setPhotoOpen(false)}
+      style={{ cursor: "zoom-out" }}
+    >
+      <motion.div
+        initial={{ scale: 0.7, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.7, opacity: 0 }}
+        transition={{ type: "spring", stiffness: 220, damping: 22 }}
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          position: "relative",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          maxWidth: "90vw",
+          maxHeight: "90vh",
+        }}
+      >
+        <button
+          type="button"
+          className="pf-lightbox-close"
+          onClick={() => setPhotoOpen(false)}
+          aria-label="Close profile photo"
+          style={{
+            position: "absolute",
+            top: "-16px",
+            right: "-16px",
+            zIndex: 5,
+          }}
+        >
+          <Icon name="close" size={20} />
+        </button>
+
+        <img
+          src={photo}
+          alt={`${user?.name || "User"} profile photo`}
+          style={{
+            display: "block",
+            width: "auto",
+            height: "auto",
+            maxWidth: "85vw",
+            maxHeight: "85vh",
+            objectFit: "contain",
+            borderRadius: "12px",
+            boxShadow: "0 15px 60px rgba(0,0,0,0.45)",
+            cursor: "default",
+          }}
+        />
+      </motion.div>
+    </motion.div>
+  )}
+</AnimatePresence>
+
+{/* ================= VISITOR MODAL ================= */ }
+{
+  showVisitorModal && (
+    <NameEmailModal
+      onSubmit={handleVisitorSubmit}
+      onClose={() => setShowVisitorModal(false)}
+    />
+  )
+}
+    </div >
   );
 }
 

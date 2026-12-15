@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "../assets/logo.png";
+import ThemeToggle from "../components/ThemeToggle";
 import "../profile.css";
 
 // ================= ICONS =================
@@ -577,6 +578,7 @@ function ProfilePage() {
           <Icon name="back" size={18} />
           ATS Checker
         </button>
+        <ThemeToggle />
 
         {/* Logo pe click -> bada preview */}
         <button

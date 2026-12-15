@@ -1,0 +1,184 @@
+/* =========================================================
+   THEME (dark / light) - global
+   - <html data-theme="dark|light"> se theme badalti hai
+   - Naye pages (landing, profile, ats, history) apne tokens khud sambhalte hain
+   - Yahan: score colors, toggle button, aur purane (App.css) pages ke liye light override
+   ========================================================= */
+
+:root {
+  color-scheme: dark;
+
+  /* score colors (ATS + History pages) */
+  --score-good: #22c55e;
+  --score-mid: #f59e0b;
+  --score-low: #ef4444;
+
+  /* theme toggle button */
+  --tt-border: rgba(150, 180, 255, 0.26);
+  --tt-bg: rgba(255, 255, 255, 0.04);
+  --tt-fg: #e8eef9;
+  --tt-hover: #35d6e4;
+  --tt-hover-bg: rgba(53, 214, 228, 0.14);
+}
+
+html[data-theme="dark"] {
+  --text-h: #f3f4f6;
+  --text: #9ca3af;
+  --bg: #070d1a;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --score-good: #15803d;
+  --score-mid: #b45309;
+  --score-low: #b91c1c;
+
+  --tt-border: rgba(30, 60, 120, 0.22);
+  --tt-bg: rgba(15, 30, 60, 0.04);
+  --tt-fg: #0e1a31;
+  --tt-hover: #0b7a8c;
+  --tt-hover-bg: rgba(11, 122, 140, 0.1);
+
+  /* index.css ke variables (OS theme ki jagah apni theme follow karein) */
+  --text-h: #0e1a31;
+  --text: #3f4f6b;
+  --bg: #f4f7fb;
+
+  /* App.css ke purane variables (Resume Builder page inhi se chalta hai) */
+  --bg-primary: #f4f7fb;
+  --bg-secondary: #ffffff;
+  --card-bg: rgba(255, 255, 255, 0.9);
+  --card-border: rgba(30, 60, 120, 0.16);
+  --accent-purple: #6d5de6;
+  --accent-blue: #2563eb;
+  --text-primary: #0e1a31;
+  --text-secondary: #3f4f6b;
+  --text-muted: #61718f;
+}
+
+/* ---------- page backgrounds ---------- */
+html[data-theme="light"] body {
+  background: radial-gradient(ellipse 90% 60% at 50% -10%, rgba(109, 93, 230, 0.1), transparent),
+    var(--bg-primary);
+}
+
+body:has(:is(.lx, .px, .ax, .hx)) {
+  background: #070d1a;
+}
+
+html[data-theme="light"] body:has(:is(.lx, .px, .ax, .hx)) {
+  background: #f4f7fb;
+}
+
+/* ---------- toggle button ---------- */
+.theme-toggle {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--tt-border);
+  border-radius: 10px;
+  background: var(--tt-bg);
+  color: var(--tt-fg);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--tt-hover);
+  background: var(--tt-hover-bg);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--tt-hover);
+  outline-offset: 3px;
+}
+
+.theme-toggle svg {
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.theme-toggle:hover svg {
+  transform: rotate(18deg);
+}
+
+/* Resume Builder ke topbar me toggle ko right side me rakho */
+.ats-header-topbar .theme-toggle {
+  margin-left: auto;
+  margin-right: 10px;
+}
+
+/* ---------- theme badalte waqt halka smooth transition ---------- */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease,
+    fill 0.3s ease, stroke 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
+  }
+}
+
+/* =========================================================
+   LIGHT THEME: Resume Builder page (App.css wale rb-* styles)
+   ========================================================= */
+html[data-theme="light"] button.ats-back-btn {
+  border-color: rgba(30, 60, 120, 0.22);
+  background: rgba(15, 30, 60, 0.04);
+}
+
+html[data-theme="light"] .rb-honesty {
+  border-color: rgba(21, 128, 61, 0.35);
+  background: rgba(21, 128, 61, 0.07);
+}
+
+html[data-theme="light"] .rb-entry {
+  background: rgba(15, 30, 60, 0.02);
+}
+
+html[data-theme="light"] button.rb-remove {
+  border-color: rgba(220, 38, 38, 0.4);
+  color: #dc2626;
+}
+
+html[data-theme="light"] .rb-warnings {
+  border-color: rgba(180, 83, 9, 0.3);
+  background: rgba(180, 83, 9, 0.07);
+}
+
+html[data-theme="light"] .rb-warnings b {
+  color: #b45309;
+}
+
+html[data-theme="light"] button.rb-download-btn:disabled {
+  background: #d9dfeb;
+  color: #7a87a1;
+}
+
+html[data-theme="light"] .rb-info {
+  color: #15803d;
+}
+
+html[data-theme="light"] .rb-paper {
+  box-shadow: 0 12px 34px rgba(30, 50, 90, 0.18), 0 0 0 1px rgba(15, 30, 60, 0.08);
+}
+
+html[data-theme="light"] .error-box {
+  border-color: rgba(185, 28, 28, 0.3);
+  background: rgba(185, 28, 28, 0.07);
+}
+
+html[data-theme="light"] .error-box .error {
+  color: #b91c1c;
+}

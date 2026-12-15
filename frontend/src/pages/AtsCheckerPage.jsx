@@ -14,6 +14,7 @@ import {
   validateResumeFile,
   validateTargetRole,
 } from "../utils/validation";
+import ThemeToggle from "../components/ThemeToggle";
 import { generateAtsReport } from "../utils/generateReport";
 import "../ats.css";
 
@@ -84,10 +85,14 @@ const GAUGE_LEN = Math.PI * GAUGE_R;
 const GAUGE_ARC = "M 20 100 A 80 80 0 0 1 180 100";
 
 function getScoreMeta(score) {
-  if (score >= 70) return { label: "Strong match", color: "#22c55e" };
-  if (score >= 40) return { label: "Moderate match", color: "#f59e0b" };
-  return { label: "Needs work", color: "#ef4444" };
+  if (score >= 70) return { label: "Strong match", color: "var(--score-good)" };
+  if (score >= 40) return { label: "Moderate match", color: "var(--score-mid)" };
+  return { label: "Needs work", color: "var(--score-low)" };
 }
+
+// Kisi bhi color ka halka (transparent) version
+const tint = (color, percent) =>
+  `color-mix(in srgb, ${color} ${percent}%, transparent)`;
 
 function GaugeScore({ value }) {
   const [display, setDisplay] = useState(0);
@@ -145,11 +150,8 @@ function GaugeScore({ value }) {
               y1={t.y1}
               x2={t.x2}
               y2={t.y2}
-              stroke={
-                t.major
-                  ? "rgba(255,255,255,0.35)"
-                  : "rgba(255,255,255,0.15)"
-              }
+              stroke="currentColor"
+              strokeOpacity={t.major ? 0.35 : 0.15}
               strokeWidth={t.major ? 1.6 : 1}
               strokeLinecap="round"
             />
@@ -157,7 +159,8 @@ function GaugeScore({ value }) {
 
           <path
             d={GAUGE_ARC}
-            stroke="rgba(255,255,255,0.08)"
+            stroke="currentColor"
+            strokeOpacity="0.1"
             strokeWidth="12"
             fill="none"
             strokeLinecap="round"
@@ -166,14 +169,14 @@ function GaugeScore({ value }) {
           {progress > 0 && (
             <path
               d={GAUGE_ARC}
-              stroke={meta.color}
               strokeWidth="12"
               fill="none"
               strokeLinecap="round"
               strokeDasharray={GAUGE_LEN}
               strokeDashoffset={GAUGE_LEN * (1 - progress)}
               style={{
-                filter: `drop-shadow(0 0 6px ${meta.color}80)`,
+                stroke: meta.color,
+                filter: `drop-shadow(0 0 6px ${tint(meta.color, 50)})`,
               }}
             />
           )}
@@ -183,9 +186,8 @@ function GaugeScore({ value }) {
               cx={knobX}
               cy={knobY}
               r="7"
-              fill="#f1f0fb"
-              stroke={meta.color}
               strokeWidth="3"
+              style={{ fill: "var(--ax-text)", stroke: meta.color }}
             />
           )}
 
@@ -207,8 +209,8 @@ function GaugeScore({ value }) {
         className="ax-gauge-badge"
         style={{
           color: meta.color,
-          background: `${meta.color}1f`,
-          borderColor: `${meta.color}55`,
+          background: tint(meta.color, 12),
+          borderColor: tint(meta.color, 33),
         }}
       >
         {meta.label}
@@ -727,6 +729,7 @@ function AtsCheckerPage() {
         </button>
 
                 <div className="ax-topbar-right">
+                  <ThemeToggle />
           <button
             type="button"
             className="ax-back"
@@ -1286,8 +1289,8 @@ function AtsCheckerPage() {
                           className="ax-jd-label"
                           style={{
                             color: jdMeta.color,
-                            background: `${jdMeta.color}1f`,
-                            borderColor: `${jdMeta.color}55`,
+                            background: tint(jdMeta.color, 12),
+                            borderColor: tint(jdMeta.color, 33),
                           }}
                         >
                           {jdMeta.label}
