@@ -9,6 +9,7 @@ import {
   generateResumePdf,
 } from "../utils/resumeBuilder";
 import ThemeToggle from "../components/ThemeToggle";
+import IntroSplash from "../components/IntroSplash";
 import "../App.css";
 
 // ================= DRAFT + BLANK ITEMS =================
@@ -117,6 +118,7 @@ const loadInitialResume = () => {
 function Field({ label, value, onChange, placeholder, hint, type = "text" }) {
   return (
     <div className="rb-field">
+
       <label>{label}</label>
 
       <input
@@ -369,6 +371,7 @@ function ResumeBuilderPage() {
   return (
     <div className="page">
       <div className="rb-container">
+        <IntroSplash />
         <header className="header">
                     <div className="ats-header-topbar">
             <button

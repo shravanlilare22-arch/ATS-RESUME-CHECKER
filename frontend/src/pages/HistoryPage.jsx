@@ -4,7 +4,7 @@ import { getHistory, deleteHistoryItem } from "../services/api";
 import { getFriendlyError } from "../utils/validation";
 import "../history.css";
 import ThemeToggle from "../components/ThemeToggle";
-
+import IntroSplash from "../components/IntroSplash";
 // ================= CONSTANTS =================
 const SESSION_MESSAGE =
   "Your session has expired. Please verify your email again.";
@@ -315,6 +315,7 @@ function HistoryPage() {
 
   return (
     <div className="hx">
+      <IntroSplash />
       <header className="hx-topbar">
         <button
           type="button"

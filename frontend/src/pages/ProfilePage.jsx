@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "../assets/logo.png";
 import ThemeToggle from "../components/ThemeToggle";
+import IntroSplash from "../components/IntroSplash";
 import "../profile.css";
 
 // ================= ICONS =================

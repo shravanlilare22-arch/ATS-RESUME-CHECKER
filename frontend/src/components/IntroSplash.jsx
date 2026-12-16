@@ -8,7 +8,6 @@ const SCAN_MS = 2000;
 const HOLD_MS = 300;
 const WIPE_EASE = [0.7, 0, 0.2, 1];
 
-// Radar chips
 const CHIPS = [
   { label: "React", angle: 25, ok: true },
   { label: "Python", angle: 95, ok: true },
@@ -26,19 +25,9 @@ const easeInOut = (t) =>
     ? 2 * t * t
     : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
-// Har page load aur refresh par intro show hoga
+// Har page ke fresh load aur refresh par intro show
 function shouldShowIntro() {
-  if (typeof window === "undefined") return false;
-
-  // Sirf home page par
-  if (window.location.pathname !== "/") return false;
-
-  // Reduced motion users ke liye disable
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return false;
-  }
-
-  return true;
+  return typeof window !== "undefined";
 }
 
 function IntroSplash() {
@@ -48,7 +37,6 @@ function IntroSplash() {
 
   const finishedRef = useRef(false);
 
-  // Finish intro
   const finish = useCallback(() => {
     if (finishedRef.current) return;
 
@@ -56,7 +44,7 @@ function IntroSplash() {
     setShow(false);
   }, []);
 
-  // Intro ke dauran page scrolling disable
+  // Disable page scrolling during intro
   useEffect(() => {
     if (!show) return undefined;
 
@@ -67,7 +55,7 @@ function IntroSplash() {
     };
   }, [show]);
 
-  // Radar scan animation
+  // Radar scanning animation
   useEffect(() => {
     if (!show) return undefined;
 
@@ -82,10 +70,7 @@ function IntroSplash() {
     }, 400);
 
     const tick = (now) => {
-      const t = Math.min(
-        1,
-        (now - startedAt) / SCAN_MS
-      );
+      const t = Math.min(1, (now - startedAt) / SCAN_MS);
 
       if (t - last > 0.006 || t === 1) {
         last = t;
@@ -101,11 +86,8 @@ function IntroSplash() {
 
     raf = requestAnimationFrame(tick);
 
-    // Escape key se skip
     const onKey = (e) => {
-      if (e.key === "Escape") {
-        finish();
-      }
+      if (e.key === "Escape") finish();
     };
 
     window.addEventListener("keydown", onKey);
@@ -154,7 +136,6 @@ function IntroSplash() {
             <div className="ix-stage">
               <div className="ix-orbit">
 
-                {/* Radar SVG */}
                 <svg
                   className="ix-ring"
                   viewBox="0 0 200 200"
@@ -203,7 +184,6 @@ function IntroSplash() {
                   />
                 </svg>
 
-                {/* Radar sweep */}
                 <div
                   className="ix-sweep"
                   style={{
@@ -212,7 +192,6 @@ function IntroSplash() {
                   aria-hidden="true"
                 />
 
-                {/* Center logo */}
                 <div
                   className={`ix-logo ${
                     done ? "done" : ""
@@ -221,7 +200,6 @@ function IntroSplash() {
                   <img src={logo} alt="" />
                 </div>
 
-                {/* Technology chips */}
                 {CHIPS.map((chip) => (
                   <span
                     key={chip.label}
@@ -243,18 +221,13 @@ function IntroSplash() {
                 ))}
               </div>
 
-              {/* Brand name */}
               <div className="ix-brand">
                 <strong>
                   ATS Resume <em>Checker</em>
                 </strong>
-
-                <span>
-                  Know before you apply.
-                </span>
+                <span>Know before you apply.</span>
               </div>
 
-              {/* Scan status */}
               <p
                 className={`ix-status ${
                   done ? "done" : ""
@@ -266,7 +239,6 @@ function IntroSplash() {
               </p>
             </div>
 
-            {/* Skip button */}
             <button
               type="button"
               className={`ix-skip ${
@@ -280,7 +252,6 @@ function IntroSplash() {
             </button>
           </motion.div>
 
-          {/* Bottom-to-top reveal wipe line */}
           <motion.div
             className="ix-wipe"
             aria-hidden="true"
