@@ -392,7 +392,7 @@ function ResumeBuilderPage() {
               </svg>
               <span>Back</span>
             </button>
-            <ThemeToggle />
+            
 
             <button
               type="button"

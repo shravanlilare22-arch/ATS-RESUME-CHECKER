@@ -1,0 +1,355 @@
+/* =========================================================
+   INTRO SPLASH (pehli baar load par scan animation)
+   ========================================================= */
+html.intro-lock,
+html.intro-lock body {
+  overflow: hidden;
+}
+
+.ix {
+  --ix-bg: #070d1a;
+  --ix-text: #e8eef9;
+  --ix-text-3: #8190ad;
+  --ix-scan: #35d6e4;
+  --ix-scan-rgb: 53, 214, 228;
+  --ix-match: #4ade80;
+  --ix-match-rgb: 74, 222, 128;
+  --ix-miss: #ff7a6b;
+  --ix-miss-rgb: 255, 122, 107;
+  --ix-line-rgb: 150, 180, 255;
+  --ix-pop-rgb: 11, 21, 39;
+  --ix-ring: clamp(190px, 26vw, 260px);
+  --ix-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --ix-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --ix-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  font-family: var(--ix-body);
+  text-align: left;
+}
+
+html[data-theme="light"] .ix {
+  --ix-bg: #f4f7fb;
+  --ix-text: #0e1a31;
+  --ix-text-3: #61718f;
+  --ix-scan: #0b7a8c;
+  --ix-scan-rgb: 11, 122, 140;
+  --ix-match: #15803d;
+  --ix-match-rgb: 21, 128, 61;
+  --ix-miss: #c8402f;
+  --ix-miss-rgb: 200, 64, 47;
+  --ix-line-rgb: 30, 60, 120;
+  --ix-pop-rgb: 255, 255, 255;
+}
+
+.ix,
+.ix *,
+.ix *::before,
+.ix *::after {
+  box-sizing: border-box;
+}
+
+.ix p,
+.ix strong {
+  margin: 0;
+}
+
+.ix :where(button[class*="ix-"]) {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  font-family: var(--ix-body);
+}
+
+.ix :where(button[class*="ix-"]):focus-visible {
+  outline: 2px solid var(--ix-scan);
+  outline-offset: 3px;
+}
+
+.ix .ix-screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse 60% 45% at 50% 42%, rgba(var(--ix-scan-rgb), 0.14), transparent 70%),
+    var(--ix-bg);
+}
+
+.ix .ix-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(var(--ix-line-rgb), 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--ix-line-rgb), 0.14) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000 10%, transparent 75%);
+  pointer-events: none;
+}
+
+.ix .ix-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  padding: 0 16px;
+}
+
+/* ---------- orbit: ring + radar + logo + chips ---------- */
+.ix .ix-orbit {
+  --ix-orbit: calc(var(--ix-ring) / 2 + 40px);
+
+  position: relative;
+  width: var(--ix-ring);
+  height: var(--ix-ring);
+  margin: 46px 0;
+  animation: ixUp 0.6s ease both;
+}
+
+.ix .ix-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ix .ix-tick {
+  stroke: rgba(var(--ix-line-rgb), 0.4);
+  stroke-width: 1;
+}
+
+.ix .ix-tick.major {
+  stroke: rgba(var(--ix-line-rgb), 0.7);
+  stroke-width: 1.6;
+}
+
+.ix .ix-track {
+  fill: none;
+  stroke: rgba(var(--ix-line-rgb), 0.16);
+  stroke-width: 3;
+}
+
+.ix .ix-arc {
+  fill: none;
+  stroke: var(--ix-scan);
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px rgba(var(--ix-scan-rgb), 0.7));
+  transition: stroke 0.3s ease;
+}
+
+.ix .ix-arc.done {
+  stroke: var(--ix-match);
+  filter: drop-shadow(0 0 5px rgba(var(--ix-match-rgb), 0.7));
+}
+
+.ix .ix-sweep {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(var(--ix-scan-rgb), 0) 0deg,
+    rgba(var(--ix-scan-rgb), 0) 250deg,
+    rgba(var(--ix-scan-rgb), 0.36) 359deg,
+    rgba(var(--ix-scan-rgb), 0.95) 360deg
+  );
+}
+
+.ix .ix-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(var(--ix-line-rgb), 0.3),
+    0 0 40px rgba(var(--ix-scan-rgb), 0.28);
+  transform: translate(-50%, -50%);
+  animation: ixLogoIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: box-shadow 0.4s ease;
+}
+
+.ix .ix-logo.done {
+  box-shadow: 0 0 0 3px rgba(var(--ix-match-rgb), 0.75),
+    0 0 50px rgba(var(--ix-match-rgb), 0.35);
+}
+
+.ix .ix-logo img {
+  display: block;
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+}
+
+/* keyword chips: ring ke bahar, apni jagah par seedhe rehte hain */
+.ix .ix-chip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 4px 10px;
+  border: 1px solid rgba(var(--ix-line-rgb), 0.28);
+  border-radius: 8px;
+  background: rgba(var(--ix-pop-rgb), 0.9);
+  color: var(--ix-text-3);
+  font-family: var(--ix-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(var(--a))
+    translateY(calc(var(--ix-orbit) * -1)) rotate(calc(var(--a) * -1));
+  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.ix .ix-chip.on {
+  animation: ixPop 0.4s ease;
+}
+
+.ix .ix-chip.on.ok {
+  border-color: rgba(var(--ix-match-rgb), 0.6);
+  background: rgba(var(--ix-match-rgb), 0.14);
+  color: var(--ix-match);
+}
+
+.ix .ix-chip.on.miss {
+  border-color: rgba(var(--ix-miss-rgb), 0.6);
+  background: rgba(var(--ix-miss-rgb), 0.14);
+  color: var(--ix-miss);
+}
+
+/* ---------- text ---------- */
+.ix .ix-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  animation: ixUp 0.6s 0.15s ease both;
+}
+
+.ix .ix-brand strong {
+  font-family: var(--ix-display);
+  font-size: clamp(1.5rem, 5.6vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--ix-text);
+}
+
+.ix .ix-brand em {
+  font-style: normal;
+  color: var(--ix-scan);
+}
+
+.ix .ix-brand span {
+  color: var(--ix-text-3);
+  font-size: 14px;
+}
+
+.ix .ix-status {
+  color: var(--ix-text-3);
+  font-family: var(--ix-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  animation: ixUp 0.6s 0.3s ease both;
+}
+
+.ix .ix-status b {
+  display: inline-block;
+  min-width: 3.2ch;
+  color: var(--ix-scan);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ix .ix-status.done,
+.ix .ix-status.done b {
+  color: var(--ix-match);
+}
+
+.ix .ix-skip {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  padding: 8px 18px;
+  border: 1px solid rgba(var(--ix-line-rgb), 0.28);
+  border-radius: 999px;
+  color: var(--ix-text-3);
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.3s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.ix .ix-skip.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ix .ix-skip:hover {
+  border-color: var(--ix-scan);
+  color: var(--ix-text);
+}
+
+/* reveal ke waqt chalne wali scan line */
+.ix .ix-wipe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -6px;
+  height: 3px;
+  background: var(--ix-scan);
+  box-shadow: 0 0 24px 6px rgba(var(--ix-scan-rgb), 0.7),
+    0 -30px 60px rgba(var(--ix-scan-rgb), 0.3);
+  z-index: 2;
+}
+
+@keyframes ixUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ixLogoIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes ixPop {
+  0% {
+    scale: 1;
+  }
+  45% {
+    scale: 1.14;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ix {
+    display: none;
+  }
+}

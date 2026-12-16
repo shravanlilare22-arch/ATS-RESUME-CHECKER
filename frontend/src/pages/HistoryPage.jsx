@@ -324,7 +324,7 @@ function HistoryPage() {
           <Icon name="back" size={18} />
           ATS Checker
         </button>
-        <ThemeToggle />
+        
 
         <button
           type="button"

@@ -15,7 +15,7 @@ import NotificationBell from "../components/NotificationBell";
 import ThemeToggle from "../components/ThemeToggle";
 import { UPDATES } from "../data/updates";
 import "../landing.css";
-
+import IntroSplash from "../components/IntroSplash";
 // ================= ICONS =================
 const ICONS = {
   home: (
@@ -946,6 +946,7 @@ function LandingPage() {
 
   return (
     <div className="lx">
+      <IntroSplash />
       <motion.div className="lx-progress" style={{ scaleX: progressX }} />
 
       {/* ================= NAVBAR ================= */}

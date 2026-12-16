@@ -13,6 +13,7 @@
           if (saved === "light" || saved === "dark") theme = saved;
         } catch (e) {}
         document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.style.background = theme === "light" ? "#f4f7fb" : "#070d1a";
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", theme === "light" ? "#f4f7fb" : "#070d1a");
       })();

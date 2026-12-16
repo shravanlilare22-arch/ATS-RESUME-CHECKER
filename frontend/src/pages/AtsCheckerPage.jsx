@@ -729,7 +729,7 @@ function AtsCheckerPage() {
         </button>
 
                 <div className="ax-topbar-right">
-                  <ThemeToggle />
+                  
           <button
             type="button"
             className="ax-back"
