@@ -65,7 +65,7 @@ export const UPDATES = [
   },
   {
     id: "theme-toggle",
-    type: "soon",
+    type: "new",
     icon: "🌗",
     title: "Dark / light theme",
     text: "Switch between dark and light mode.",
