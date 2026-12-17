@@ -14,7 +14,6 @@ import {
   validateResumeFile,
   validateTargetRole,
 } from "../utils/validation";
-import ThemeToggle from "../components/ThemeToggle";
 import IntroSplash from "../components/IntroSplash";
 import { generateAtsReport } from "../utils/generateReport";
 import "../ats.css";
@@ -731,7 +730,7 @@ function AtsCheckerPage() {
         </button>
 
                 <div className="ax-topbar-right">
-                  <ThemeToggle />
+                  
           <button
             type="button"
             className="ax-back"
