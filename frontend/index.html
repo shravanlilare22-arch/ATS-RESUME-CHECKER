@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -5,7 +6,8 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0d0b1f" />
-        <script>
+
+    <script>
       (function () {
         var theme = "dark";
         try {
@@ -13,9 +15,14 @@
           if (saved === "light" || saved === "dark") theme = saved;
         } catch (e) {}
         document.documentElement.setAttribute("data-theme", theme);
-        document.documentElement.style.background = theme === "light" ? "#f4f7fb" : "#070d1a";
+        document.documentElement.style.background =
+          theme === "light" ? "#f4f7fb" : "#070d1a";
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "light" ? "#f4f7fb" : "#070d1a");
+        if (meta)
+          meta.setAttribute(
+            "content",
+            theme === "light" ? "#f4f7fb" : "#070d1a"
+          );
       })();
     </script>
 
@@ -37,6 +44,7 @@
     />
     <link rel="apple-touch-icon" href="/favicon.png?v=3" />
 
+    <!-- SEO Title -->
     <title>ATS Resume Checker | Free AI Resume Score for Your Target Role</title>
 
     <meta
@@ -92,7 +100,18 @@
       content="https://ats-resume-checker-jet.vercel.app/favicon.png"
     />
 
-    <!-- Structured Data -->
+    <!-- Website Structured Data: Google Site Name -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "ATS Resume Checker",
+        "alternateName": "ATS Resume Checker",
+        "url": "https://ats-resume-checker-jet.vercel.app/"
+      }
+    </script>
+
+    <!-- Existing Web Application Structured Data -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
