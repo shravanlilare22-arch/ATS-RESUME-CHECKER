@@ -739,7 +739,7 @@ function AtsCheckerPage() {
             History
           </button>
 
-          <ProfileMenu />
+          
         </div>
       </header>
 
