@@ -1,16 +1,26 @@
-import hashlib
 import os
 import re
 import secrets
-from datetime import datetime, timedelta, timezone
 
 import requests
 from dotenv import load_dotenv
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app.db.database import db
-from app.db.visitor_crud import save_visitor, get_visitors
+from app.api.deps import get_current_user
+from app.db.auth_crud import (
+    AuthError,
+    check_otp_rate_limit,
+    create_session,
+    revoke_session,
+    store_otp,
+    verify_otp_code,
+)
+from app.db.user_crud import (
+    delete_all_user_data,
+    get_user,
+    upsert_user_on_login,
+)
 
 load_dotenv()
 
@@ -20,9 +30,6 @@ EMAILJS_SERVICE_ID = os.getenv("EMAILJS_SERVICE_ID")
 EMAILJS_TEMPLATE_ID = os.getenv("EMAILJS_TEMPLATE_ID")
 EMAILJS_PUBLIC_KEY = os.getenv("EMAILJS_PUBLIC_KEY")
 EMAILJS_PRIVATE_KEY = os.getenv("EMAILJS_PRIVATE_KEY")
-
-otp_store = {}
-sessions_collection = db["auth_sessions"]
 
 
 # Request Models
@@ -52,26 +59,6 @@ def validate_email(email: str) -> bool:
     return bool(re.fullmatch(pattern, email))
 
 
-def hash_value(value: str) -> str:
-    return hashlib.sha256(value.encode("utf-8")).hexdigest()
-
-
-def create_session(email: str, name: str) -> str:
-    token = secrets.token_urlsafe(32)
-    now = datetime.now(timezone.utc)
-
-    sessions_collection.insert_one({
-        "token_hash": hash_value(token),
-        "email": normalize_email(email),
-        "name": name.strip(),
-        "created_at": now,
-        "expires_at": now + timedelta(days=30),
-        "revoked": False,
-    })
-
-    return token
-
-
 def send_emailjs_otp(name: str, email: str, otp: str):
     if not all([
         EMAILJS_SERVICE_ID,
@@ -93,7 +80,7 @@ def send_emailjs_otp(name: str, email: str, otp: str):
             "to_name": name,
             "to_email": email,
             "otp": otp,
-            "passcode": (otp),
+            "passcode": otp,
             "time": "10 minutes",
         },
     }
@@ -115,7 +102,10 @@ def send_emailjs_otp(name: str, email: str, otp: str):
         )
 
 
-# Send OTP
+# ======================================================
+# SEND OTP
+# POST /send-otp
+# ======================================================
 @router.post("/send-otp")
 def send_otp(request: SendOTPRequest):
     name = request.name.strip()
@@ -127,16 +117,24 @@ def send_otp(request: SendOTPRequest):
     if not validate_email(email):
         raise HTTPException(status_code=400, detail="Invalid email address.")
 
+    # Resend cooldown + ghante ki limit
+    try:
+        check_otp_rate_limit(email)
+    except AuthError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message)
+
     otp = f"{secrets.randbelow(1000000):06d}"
 
     send_emailjs_otp(name, email, otp)
 
-    otp_store[email] = {
-        "name": name,
-        "otp_hash": hash_value(otp),
-        "expires_at": datetime.now(timezone.utc) + timedelta(minutes=10),
-        "attempts": 0,
-    }
+    try:
+        store_otp(email, name, otp)
+    except Exception as exc:
+        print("OTP save error:", str(exc))
+        raise HTTPException(
+            status_code=500,
+            detail="Could not save the OTP. Please try again.",
+        )
 
     return {
         "success": True,
@@ -144,7 +142,10 @@ def send_otp(request: SendOTPRequest):
     }
 
 
-# Verify OTP
+# ======================================================
+# VERIFY OTP
+# POST /verify-otp
+# ======================================================
 @router.post("/verify-otp")
 def verify_otp(request: VerifyOTPRequest):
     email = normalize_email(request.email)
@@ -156,51 +157,25 @@ def verify_otp(request: VerifyOTPRequest):
     if not re.fullmatch(r"\d{6}", entered_otp):
         raise HTTPException(status_code=400, detail="Enter the 6-digit OTP.")
 
-    record = otp_store.get(email)
-
-    if not record:
-        raise HTTPException(
-            status_code=400,
-            detail="OTP not found. Request a new OTP.",
-        )
-
-    if datetime.now(timezone.utc) >= record["expires_at"]:
-        otp_store.pop(email, None)
-        raise HTTPException(
-            status_code=400,
-            detail="OTP expired. Request a new OTP.",
-        )
-
-    if record["attempts"] >= 5:
-        otp_store.pop(email, None)
-        raise HTTPException(
-            status_code=429,
-            detail="Too many attempts. Request a new OTP.",
-        )
-
-    if not secrets.compare_digest(
-        hash_value(entered_otp),
-        record["otp_hash"],
-    ):
-        record["attempts"] += 1
-        raise HTTPException(status_code=400, detail="Incorrect OTP.")
-
-    name = record["name"]
+    try:
+        name = verify_otp_code(email, entered_otp)
+    except AuthError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
     try:
         access_token = create_session(email, name)
-    except Exception:
+    except Exception as exc:
+        print("Session create error:", str(exc))
         raise HTTPException(
             status_code=500,
             detail="Could not create login session.",
         )
 
-    otp_store.pop(email, None)
-
+    # User record (duplicate nahi banta). Fail ho to login nahi rukta.
     try:
-        save_visitor(name, email)
-    except Exception:
-        pass
+        upsert_user_on_login(email, name)
+    except Exception as exc:
+        print("User save error:", str(exc))
 
     return {
         "verified": True,
@@ -212,7 +187,11 @@ def verify_otp(request: VerifyOTPRequest):
     }
 
 
-# Save Visitor
+# ======================================================
+# SAVE VISITOR (purane frontend ke liye)
+# POST /visitor
+# User ab /verify-otp me hi ban jata hai, ye sirf uski id wapas deta hai.
+# ======================================================
 @router.post("/visitor")
 def create_visitor(request: VisitorRequest):
     name = request.name.strip()
@@ -225,25 +204,49 @@ def create_visitor(request: VisitorRequest):
         raise HTTPException(status_code=400, detail="Invalid email address.")
 
     try:
-        save_visitor(name, email)
-        return {
-            "success": True,
-            "message": "Visitor saved successfully.",
-        }
-    except Exception:
+        user = get_user(email)
+    except Exception as exc:
+        print("Visitor lookup error:", str(exc))
         raise HTTPException(
             status_code=500,
             detail="Could not save visitor.",
         )
 
+    return {
+        "success": True,
+        "message": "Visitor saved successfully.",
+        "visitor_id": user["_id"] if user else None,
+    }
 
-# Get Visitors
-@router.get("/visitors")
-def list_visitors():
+
+# ======================================================
+# LOGOUT
+# POST /logout
+# ======================================================
+@router.post("/logout")
+def logout(current_user: dict = Depends(get_current_user)):
     try:
-        return get_visitors()
-    except Exception:
+        revoke_session(current_user["token"])
+    except Exception as exc:
+        print("Logout error:", str(exc))
+        raise HTTPException(status_code=500, detail="Could not log out.")
+
+    return {"success": True}
+
+
+# ======================================================
+# DELETE MY DATA
+# DELETE /account
+# ======================================================
+@router.delete("/account")
+def delete_account(current_user: dict = Depends(get_current_user)):
+    try:
+        deleted = delete_all_user_data(current_user["email"])
+    except Exception as exc:
+        print("Account delete error:", str(exc))
         raise HTTPException(
             status_code=500,
-            detail="Could not retrieve visitors.",
+            detail="Could not delete your data. Please try again.",
         )
+
+    return {"success": True, "deleted": deleted}

@@ -5,34 +5,28 @@ from bson.errors import InvalidId
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
-from app.db.database import analyses_collection, db
+from app.db.database import analyses_collection, usage_collection, users_collection
 
 
 # ======================================================
-# MONGODB COLLECTION
+# LIMITS
 # ======================================================
-
-usage_collection = db["analysis_usage"]
 
 FREE_DAILY_LIMIT = 3
-
-
-# Prevent duplicate daily usage documents for the same email.
-usage_collection.create_index(
-    [("email", 1), ("date", 1)],
-    unique=True,
-    name="unique_email_daily_usage",
-)
-# Fast per-user history lookups (latest first).
-analyses_collection.create_index(
-    [("email", 1), ("created_at", -1)],
-    name="email_created_at",
-)
+CHAT_DAILY_LIMIT = 30
 
 
 # ======================================================
-# RESUME ANALYSIS FUNCTIONS
+# HELPERS
 # ======================================================
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _normalize_email(email: str) -> str:
+    return (email or "").strip().lower()
+
 
 def _to_iso(value):
     """MongoDB ka naive UTC datetime timezone ke saath ISO string banata hai
@@ -45,27 +39,60 @@ def _to_iso(value):
     return value
 
 
+def _as_score(value):
+    if isinstance(value, bool):
+        return None
+
+    if isinstance(value, (int, float)):
+        return value
+
+    return None
+
+
+# ======================================================
+# RESUME ANALYSIS FUNCTIONS
+# ======================================================
+
 def save_analysis(filename: str, result: dict, email: str) -> str:
-    """Save resume analysis to MongoDB for one verified email."""
-    normalized_email = email.strip().lower()
+    """
+    Ek verified email ke liye analysis ki report save karta hai.
+
+    Resume ka poora text database me save NAHI hota (privacy).
+    """
+    normalized_email = _normalize_email(email)
 
     if not normalized_email:
         raise ValueError("A verified email is required to save an analysis.")
 
+    report = {
+        key: value
+        for key, value in result.items()
+        if key not in ("resume_text", "usage", "analysis_id")
+    }
+
     document = {
         "email": normalized_email,
         "filename": filename,
-        "result": result,
-        "created_at": datetime.now(timezone.utc),
+        "target_role": str(report.get("target_role", "")).strip(),
+        "ats_score": _as_score(report.get("ats_score")),
+        "result": report,
+        "created_at": _now(),
     }
 
     inserted = analyses_collection.insert_one(document)
+
+    # User ka analyses count (admin dashboard ke kaam aata hai)
+    users_collection.update_one(
+        {"email": normalized_email},
+        {"$inc": {"analyses_count": 1}},
+    )
+
     return str(inserted.inserted_id)
 
 
 def get_history(email: str, limit: int = 20) -> list:
-    """Return the latest analyses of ONE user (without the resume text)."""
-    normalized_email = email.strip().lower()
+    """Ek user ki latest analyses (resume text ke bina)."""
+    normalized_email = _normalize_email(email)
 
     if not normalized_email:
         return []
@@ -75,6 +102,8 @@ def get_history(email: str, limit: int = 20) -> list:
     projection = {
         "filename": 1,
         "created_at": 1,
+        "target_role": 1,
+        "ats_score": 1,
         "result.ats_score": 1,
         "result.target_role": 1,
         "result.overall_verdict": 1,
@@ -98,8 +127,8 @@ def get_history(email: str, limit: int = 20) -> list:
 
 
 def get_analysis(analysis_id: str, email: str):
-    """Retrieve ONE analysis, but only if it belongs to this email."""
-    normalized_email = email.strip().lower()
+    """Ek analysis, lekin sirf tab jab wo isi email ki ho."""
+    normalized_email = _normalize_email(email)
 
     if not normalized_email:
         return None
@@ -122,8 +151,8 @@ def get_analysis(analysis_id: str, email: str):
 
 
 def delete_analysis(analysis_id: str, email: str) -> bool:
-    """Delete an analysis, but only if it belongs to this email."""
-    normalized_email = email.strip().lower()
+    """Analysis delete karta hai, lekin sirf tab jab wo isi email ki ho."""
+    normalized_email = _normalize_email(email)
 
     if not normalized_email:
         return False
@@ -142,12 +171,12 @@ def delete_analysis(analysis_id: str, email: str) -> bool:
 
 
 # ======================================================
-# DAILY FREE USAGE
+# DAILY USAGE (free analyses + chat messages)
 # ======================================================
 
 def get_daily_usage(email: str, date_key: str) -> dict:
     """Get daily usage for a verified email."""
-    normalized_email = email.strip().lower()
+    normalized_email = _normalize_email(email)
 
     return usage_collection.find_one(
         {
@@ -158,13 +187,14 @@ def get_daily_usage(email: str, date_key: str) -> dict:
         "email": normalized_email,
         "date": date_key,
         "free_count": 0,
+        "chat_count": 0,
     }
 
 
 def _ensure_daily_usage_document(email: str, date_key: str) -> None:
     """Ensure a daily usage document exists."""
-    normalized_email = email.strip().lower()
-    now = datetime.now(timezone.utc)
+    normalized_email = _normalize_email(email)
+    now = _now()
 
     try:
         usage_collection.update_one(
@@ -177,6 +207,7 @@ def _ensure_daily_usage_document(email: str, date_key: str) -> None:
                     "email": normalized_email,
                     "date": date_key,
                     "free_count": 0,
+                    "chat_count": 0,
                     "created_at": now,
                 },
                 "$set": {
@@ -195,9 +226,8 @@ def reserve_analysis_access(email: str, date_key: str) -> dict:
     Atomically reserve one free analysis.
 
     Maximum: 3 analyses per verified email per India-local date.
-    No paid credits or subscription bypasses are supported.
     """
-    normalized_email = email.strip().lower()
+    normalized_email = _normalize_email(email)
 
     if not normalized_email:
         raise ValueError("A verified email is required.")
@@ -212,7 +242,7 @@ def reserve_analysis_access(email: str, date_key: str) -> dict:
         },
         {
             "$inc": {"free_count": 1},
-            "$set": {"updated_at": datetime.now(timezone.utc)},
+            "$set": {"updated_at": _now()},
         },
         return_document=ReturnDocument.AFTER,
     )
@@ -238,7 +268,57 @@ def release_analysis_access(reservation: dict) -> bool:
     if not reservation or reservation.get("type") != "free":
         return False
 
-    email = reservation.get("email", "").strip().lower()
+    return _decrement_counter(reservation, "free_count")
+
+
+def reserve_chat_message(email: str, date_key: str) -> dict:
+    """Atomically reserve one AI chat message (roz CHAT_DAILY_LIMIT tak)."""
+    normalized_email = _normalize_email(email)
+
+    if not normalized_email:
+        raise ValueError("A verified email is required.")
+
+    _ensure_daily_usage_document(normalized_email, date_key)
+
+    usage = usage_collection.find_one_and_update(
+        {
+            "email": normalized_email,
+            "date": date_key,
+            "$or": [
+                {"chat_count": {"$lt": CHAT_DAILY_LIMIT}},
+                {"chat_count": {"$exists": False}},
+            ],
+        },
+        {
+            "$inc": {"chat_count": 1},
+            "$set": {"updated_at": _now()},
+        },
+        return_document=ReturnDocument.AFTER,
+    )
+
+    if usage is None:
+        raise ValueError(
+            f"You have reached today's limit of {CHAT_DAILY_LIMIT} chat "
+            "messages. Please try again tomorrow."
+        )
+
+    return {
+        "type": "chat",
+        "email": normalized_email,
+        "date": date_key,
+    }
+
+
+def release_chat_message(reservation: dict) -> bool:
+    """Chat fail ho jaye to reserved message wapas do."""
+    if not reservation or reservation.get("type") != "chat":
+        return False
+
+    return _decrement_counter(reservation, "chat_count")
+
+
+def _decrement_counter(reservation: dict, field: str) -> bool:
+    email = _normalize_email(reservation.get("email", ""))
     date_key = reservation.get("date")
 
     if not email or not date_key:
@@ -248,11 +328,11 @@ def release_analysis_access(reservation: dict) -> bool:
         {
             "email": email,
             "date": date_key,
-            "free_count": {"$gt": 0},
+            field: {"$gt": 0},
         },
         {
-            "$inc": {"free_count": -1},
-            "$set": {"updated_at": datetime.now(timezone.utc)},
+            "$inc": {field: -1},
+            "$set": {"updated_at": _now()},
         },
     )
 
@@ -263,10 +343,14 @@ def get_usage_status(email: str, date_key: str) -> dict:
     """Return the daily free-analysis usage status."""
     usage = get_daily_usage(email, date_key)
     used = int(usage.get("free_count", 0))
+    chats = int(usage.get("chat_count", 0))
 
     return {
         "date": date_key,
         "free_limit": FREE_DAILY_LIMIT,
         "free_used": used,
         "free_remaining": max(0, FREE_DAILY_LIMIT - used),
+        "chat_limit": CHAT_DAILY_LIMIT,
+        "chat_used": chats,
+        "chat_remaining": max(0, CHAT_DAILY_LIMIT - chats),
     }
